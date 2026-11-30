@@ -72,6 +72,9 @@ $bar = Progress::bar(100, 'Upload')
 $bar->set('mode', 'IRRE', sticky: true);   // sticky fields are never dropped under width pressure
 ```
 
+On a TTY, bars and spinners also report progress to the terminal's taskbar or tab (OSC 9;4). Turn it off
+with `->taskbar(false)` if your terminal misreads it, e.g. iTerm2 before 3.6.6 shows a desktop notification.
+
 ### Spinner
 
 ```php
