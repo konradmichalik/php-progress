@@ -15,6 +15,22 @@ final class Ansi
     public const CR = "\r";
     public const ERASE_TO_END = "\e[0K";
 
+    /**
+     * Validate a `#rrggbb` or `#rgb` colour and return it as `#rrggbb`.
+     *
+     * @throws \InvalidArgumentException
+     */
+    public static function normalizeHex(string $hex): string
+    {
+        if (preg_match('/^#([0-9a-f]{3}|[0-9a-f]{6})$/iD', $hex, $m) !== 1) {
+            throw new \InvalidArgumentException(sprintf("Invalid colour '%s', expected #rrggbb or #rgb", $hex));
+        }
+
+        return strlen($m[1]) === 3
+            ? '#' . $m[1][0] . $m[1][0] . $m[1][1] . $m[1][1] . $m[1][2] . $m[1][2]
+            : $hex;
+    }
+
     /** @return array{0:int,1:int,2:int} */
     public static function hex(string $hex): array
     {

@@ -189,4 +189,10 @@ final class LiveSpinnerTest extends TestCase
     {
         return Live::spinner($label)->to($stream)->caps($caps)->clock($clock)->handleSignals(false);
     }
+
+    public function testInvalidSpinnerColourThrowsAtConfiguration(): void
+    {
+        $this->expectException(\InvalidArgumentException::class);
+        Live::spinner('x')->color('red');
+    }
 }

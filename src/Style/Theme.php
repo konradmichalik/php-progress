@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace KonradMichalik\PhpProgress\Style;
 
+use KonradMichalik\PhpProgress\Terminal\Ansi;
+
 final class Theme
 {
     /** @param list<string> $eighths */
@@ -24,6 +26,13 @@ final class Theme
         public string $iconWarning = '⚠',
         public string $iconStopped = '■',
     ) {
+        $this->gradientFrom = Ansi::normalizeHex($gradientFrom);
+        $this->gradientTo = Ansi::normalizeHex($gradientTo);
+        $this->accent = Ansi::normalizeHex($accent);
+        $this->good = Ansi::normalizeHex($good);
+        $this->bad = Ansi::normalizeHex($bad);
+        $this->warn = Ansi::normalizeHex($warn);
+        $this->muted = Ansi::normalizeHex($muted);
     }
 
     /** Fallback for terminals without UTF-8 locale. */

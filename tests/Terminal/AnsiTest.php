@@ -17,6 +17,43 @@ final class AnsiTest extends TestCase
         self::assertSame([217, 119, 87], Ansi::hex('#d97757'));
     }
 
+    #[DataProvider('validColours')]
+    public function testNormalizeHexAcceptsHexColours(string $input, string $expected): void
+    {
+        self::assertSame($expected, Ansi::normalizeHex($input));
+    }
+
+    /** @return array<string, array{string, string}> */
+    public static function validColours(): array
+    {
+        return [
+            'long' => ['#d97757', '#d97757'],
+            'short expands' => ['#fa0', '#ffaa00'],
+            'upper case' => ['#FFF', '#FFFFFF'],
+        ];
+    }
+
+    #[DataProvider('invalidColours')]
+    public function testNormalizeHexRejectsEverythingElse(string $input): void
+    {
+        $this->expectException(\InvalidArgumentException::class);
+        $this->expectExceptionMessage("Invalid colour '{$input}'");
+        Ansi::normalizeHex($input);
+    }
+
+    /** @return array<string, array{string}> */
+    public static function invalidColours(): array
+    {
+        return [
+            'name' => ['red'],
+            'no hash' => ['d97757'],
+            'wrong length' => ['#ffff'],
+            'non hex digit' => ['#gggggg'],
+            'empty' => [''],
+            'trailing newline' => ["#fff\n"],
+        ];
+    }
+
     public function testMixInterpolates(): void
     {
         self::assertSame([128, 128, 128], Ansi::mix([0, 0, 0], [255, 255, 255], 0.5));
