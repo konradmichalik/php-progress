@@ -5,6 +5,10 @@
          colors="true"
          failOnWarning="true"
          failOnRisky="true"
+         failOnDeprecation="true"
+         failOnNotice="true"
+         displayDetailsOnTestsThatTriggerDeprecations="true"
+         displayDetailsOnTestsThatTriggerNotices="true"
          beStrictAboutOutputDuringTests="true"
          cacheDirectory=".build/phpunit.cache">
     <testsuites>
@@ -18,7 +22,7 @@
             <text outputFile="php://stdout" showOnlySummary="true"/>
         </report>
     </coverage>
-    <source>
+    <source restrictDeprecations="true" restrictNotices="true">
         <include>
             <directory>src</directory>
         </include>
