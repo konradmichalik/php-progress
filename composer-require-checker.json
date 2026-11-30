@@ -1,0 +1,12 @@
+{
+	"symbol-whitelist": [
+		"SIGINT",
+		"SIGTERM",
+		"SIG_DFL",
+		"pcntl_async_signals",
+		"pcntl_signal",
+		"pcntl_signal_get_handler",
+		"posix_getpid",
+		"posix_kill"
+	]
+}

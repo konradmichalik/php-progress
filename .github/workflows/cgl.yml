@@ -1,0 +1,12 @@
+name: CGL
+on:
+  push:
+    branches:
+      - '**'
+
+permissions:
+  contents: read
+
+jobs:
+  cgl:
+    uses: konradmichalik/reusable-github-actions/.github/workflows/cgl.yml@1.0.0

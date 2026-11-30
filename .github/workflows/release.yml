@@ -1,0 +1,11 @@
+name: Release
+on:
+  push:
+    tags:
+      - '*'
+
+jobs:
+  release:
+    permissions:
+      contents: write
+    uses: konradmichalik/reusable-github-actions/.github/workflows/release.yml@1.0.0
