@@ -18,6 +18,7 @@ use KonradMichalik\PhpProgress\Segment\RateSegment;
 use KonradMichalik\PhpProgress\Segment\SpinnerSegment;
 use KonradMichalik\PhpProgress\Style\Spinners;
 use KonradMichalik\PhpProgress\Style\Theme;
+use KonradMichalik\PhpProgress\Terminal\Ansi;
 use KonradMichalik\PhpProgress\Terminal\Capabilities;
 
 /**
@@ -197,9 +198,10 @@ final class Live
         return $this;
     }
 
+    /** @throws \InvalidArgumentException unless $hex is `#rrggbb` or `#rgb` */
     public function color(string $hex): self
     {
-        $this->spinnerColor = $hex;
+        $this->spinnerColor = Ansi::normalizeHex($hex);
 
         return $this;
     }
