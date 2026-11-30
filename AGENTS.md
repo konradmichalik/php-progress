@@ -28,11 +28,11 @@
 composer install
 composer test                # phpunit
 composer test:coverage       # line coverage, needs Xdebug or PCOV
-composer analyse             # phpstan analyse
+composer sca:php             # phpstan analyse
 composer lint                # composer.json, .editorconfig and php-cs-fixer dry run, `composer fix` applies them
 composer migration:rector    # rector process, review the diff before committing
-composer check               # lint + analyse + test, the same checks as CI
-composer validate --strict   # also run in CI
+composer check               # lint + sca + test, the same tools as CI
+composer validate            # also run in CI
 php examples/showcase.php all   # see it in a real terminal
 ```
 
@@ -52,13 +52,13 @@ vendor/bin/phpunit tests/Render/LayoutTest.php
 
 - Every PHP file starts with `declare(strict_types=1);`
 - PHPStan runs at level `max` on `src/` and `tests/` (`phpstan.neon`)
-- CI lints `src` and `tests` with `php -l` on PHP 8.3 to 8.6, so keep code compatible with 8.3
-- PHP-CS-Fixer with `konradmichalik/php-cs-fixer-preset` (`.php-cs-fixer.php`), run `composer fix` before committing (it also normalizes `composer.json` with `ergebnis/composer-normalize` and applies `.editorconfig` with `armin/editorconfig-cli`). No Rector is configured
+- Keep code compatible with PHP 8.3, the tests run on 8.3 to 8.6
+- PHP-CS-Fixer with `konradmichalik/php-cs-fixer-preset` (`.php-cs-fixer.php`), run `composer fix` before committing (it also normalizes `composer.json` with `ergebnis/composer-normalize` and applies `.editorconfig` with `armin/editorconfig-cli`)
 - Rector (`rector.php`, PHP 8.3 level set plus dead code, code quality and type declarations) via `composer migration:rector` (manual, not part of `composer check` or CI), then `composer fix`
 
 ## Git workflow
 
 - Commit format: `<type>: <description>` with type one of feat, fix, refactor, docs, test, chore, perf, ci
 - No co-author trailers
-- CI (`.github/workflows/ci.yml`) runs tests on PHP 8.3 to 8.6, PHPStan on 8.3, coverage on 8.3 and PHP-CS-Fixer on 8.5
+- CI (`.github/workflows/`) calls the reusable workflows of `konradmichalik/reusable-github-actions`, pinned to `1.0.0`: `cgl.yml` (static checks), `tests.yml` (PHP 8.3 to 8.6, highest and lowest dependencies, coverage) and `release.yml` (GitHub release for tags like `1.2.3`). `composer check` runs the same lint, static analysis and tests. Only `composer-require-checker` (config in `composer-require-checker.json`, it whitelists the optional ext-pcntl and ext-posix symbols) and `composer-unused` run in CI alone
 - Open a pull request, ideally referencing an issue. See `CONTRIBUTING.md`
