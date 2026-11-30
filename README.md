@@ -37,6 +37,17 @@ no runtime dependencies beyond `ext-mbstring`.
 
 ## 🔥 Installation
 
+### Requirements
+
+| php-progress | PHP |
+| --- | --- |
+| 0.2 | 8.3 to 8.6 |
+| 0.1 | 8.1 and later |
+
+`ext-mbstring` is required. `ext-pcntl` is optional: with it, the cursor is restored when the process is interrupted by `SIGINT` or `SIGTERM`. `ext-posix` is optional too and only changes how the process exits afterwards. A new PHP minor version is added to the constraint with a release.
+
+### Composer
+
 ```bash
 composer require konradmichalik/php-progress
 ```
