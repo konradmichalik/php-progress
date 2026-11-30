@@ -27,6 +27,9 @@ use KonradMichalik\PhpProgress\Terminal\Capabilities;
  */
 final class Live
 {
+    private const COLUMNS = ['label', 'bar', 'percent', 'count', 'fields', 'rate', 'eta', 'elapsed', 'spinner'];
+    private const UNITS = ['it', 'bytes'];
+
     private Task $task;
     private ?Renderer $renderer = null;
     private ?Layout $layout = null;
@@ -82,6 +85,7 @@ final class Live
      */
     public function to($target): self
     {
+        $this->assertNotStarted(__FUNCTION__);
         if (\is_object($target) && method_exists($target, 'getStream')) {
             $target = $target->getStream();
         }
@@ -96,6 +100,12 @@ final class Live
     /** Column names ('label', 'bar', ...) and/or custom Segment instances, in order. */
     public function columns(string|Segment ...$columns): self
     {
+        $this->assertNotStarted(__FUNCTION__);
+        foreach ($columns as $column) {
+            if (\is_string($column) && !\in_array($column, self::COLUMNS, true)) {
+                throw new \InvalidArgumentException(sprintf("Unknown column '%s', expected one of: %s", $column, implode(', ', self::COLUMNS)));
+            }
+        }
         $this->columns = array_values($columns);
 
         return $this;
@@ -103,6 +113,7 @@ final class Live
 
     public function theme(Theme $theme): self
     {
+        $this->assertNotStarted(__FUNCTION__);
         $this->theme = $theme;
 
         return $this;
@@ -110,6 +121,7 @@ final class Live
 
     public function fps(float $fps): self
     {
+        $this->assertNotStarted(__FUNCTION__);
         $this->fps = max(1.0, $fps);
 
         return $this;
@@ -117,6 +129,7 @@ final class Live
 
     public function barWidth(int $width): self
     {
+        $this->assertNotStarted(__FUNCTION__);
         $this->barWidth = max(3, $width);
 
         return $this;
@@ -124,6 +137,7 @@ final class Live
 
     public function expand(): self
     {
+        $this->assertNotStarted(__FUNCTION__);
         $this->expand = true;
 
         return $this;
@@ -132,6 +146,7 @@ final class Live
     /** Clear the line on finish instead of persisting it. */
     public function transient(): self
     {
+        $this->assertNotStarted(__FUNCTION__);
         $this->transient = true;
 
         return $this;
@@ -144,6 +159,7 @@ final class Live
      */
     public function handleSignals(bool $handle = true): self
     {
+        $this->assertNotStarted(__FUNCTION__);
         $this->handleSignals = $handle;
 
         return $this;
@@ -152,6 +168,7 @@ final class Live
     /** Opt out for terminals that misread OSC 9;4 (iTerm2 before 3.6.6 shows a notification). */
     public function taskbar(bool $enabled = true): self
     {
+        $this->assertNotStarted(__FUNCTION__);
         $this->taskbar = $enabled;
 
         return $this;
@@ -159,6 +176,10 @@ final class Live
 
     public function unit(string $unit): self
     {
+        $this->assertNotStarted(__FUNCTION__);
+        if (!\in_array($unit, self::UNITS, true)) {
+            throw new \InvalidArgumentException(sprintf("Unknown unit '%s', expected one of: %s", $unit, implode(', ', self::UNITS)));
+        }
         $this->task->unit = $unit;
 
         return $this;
@@ -166,6 +187,7 @@ final class Live
 
     public function style(string $name): self
     {
+        $this->assertNotStarted(__FUNCTION__);
         $this->spinnerStyle = $name;
 
         return $this;
@@ -174,6 +196,7 @@ final class Live
     /** @param list<string> $frames */
     public function frames(array $frames, int $intervalMs = 100): self
     {
+        $this->assertNotStarted(__FUNCTION__);
         if ($frames === []) {
             throw new \InvalidArgumentException('frames() requires at least one frame');
         }
@@ -192,6 +215,7 @@ final class Live
      */
     public function spinnerFn(\Closure $fn, int $periodMs = 1000): self
     {
+        $this->assertNotStarted(__FUNCTION__);
         $this->spinnerFn = $fn;
         $this->spinnerPeriodMs = max(10, $periodMs);
 
@@ -201,6 +225,7 @@ final class Live
     /** @throws \InvalidArgumentException unless $hex is `#rrggbb` or `#rgb` */
     public function color(string $hex): self
     {
+        $this->assertNotStarted(__FUNCTION__);
         $this->spinnerColor = Ansi::normalizeHex($hex);
 
         return $this;
@@ -209,6 +234,7 @@ final class Live
     /** @internal test/bridge hook */
     public function caps(Capabilities $caps): self
     {
+        $this->assertNotStarted(__FUNCTION__);
         $this->caps = $caps;
 
         return $this;
@@ -217,6 +243,7 @@ final class Live
     /** @internal test hook: inject a deterministic clock (ms) */
     public function clock(callable $clock): self
     {
+        $this->assertNotStarted(__FUNCTION__);
         $this->clock = $clock;
 
         return $this;
@@ -377,6 +404,13 @@ final class Live
         }
     }
 
+    private function assertNotStarted(string $method): void
+    {
+        if ($this->renderer !== null) {
+            throw new \LogicException("{$method}() must be called before the live line starts");
+        }
+    }
+
     private function ensureStarted(): void
     {
         if ($this->renderer === null) {
@@ -430,7 +464,7 @@ final class Live
         foreach ($this->columns as $column) {
             if ($column instanceof Segment) {
                 $segments[] = $column;
-            } elseif (isset($registry[$column])) {
+            } else {
                 $segments[] = $registry[$column]();
             }
         }
