@@ -18,6 +18,7 @@ use KonradMichalik\PhpProgress\Segment\RateSegment;
 use KonradMichalik\PhpProgress\Segment\SpinnerSegment;
 use KonradMichalik\PhpProgress\Style\Spinners;
 use KonradMichalik\PhpProgress\Style\Theme;
+use KonradMichalik\PhpProgress\Support\Text;
 use KonradMichalik\PhpProgress\Terminal\Ansi;
 use KonradMichalik\PhpProgress\Terminal\Capabilities;
 
@@ -322,7 +323,7 @@ final class Live
     public function text(string $label): self
     {
         $this->ensureStarted();
-        $this->task->label = $label;
+        $this->task->label = Text::sanitize($label);
         $this->paint();
 
         return $this;
@@ -424,7 +425,7 @@ final class Live
             return;
         }
         $this->task->status = $status;
-        $this->task->finalText = $text;
+        $this->task->finalText = $text === null ? null : Text::sanitize($text);
         if ($this->renderer !== null && $this->layout !== null) {
             $this->renderer->finish($this->task, $this->layout, $this->transient);
         }

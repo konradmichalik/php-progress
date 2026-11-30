@@ -34,7 +34,7 @@ final class LabelSegment implements Segment
     {
         // Guard on the *resolved* text: a spinner started without a label but
         // finished with succeed('done') still has a final message to show.
-        $text = Text::sanitize($task->finalText ?? $task->label);
+        $text = $task->finalText ?? $task->label;
         if ($text === '') {
             return null;
         }
