@@ -53,7 +53,9 @@ final class Capabilities
     {
         $width = (int) (getenv('COLUMNS') ?: 0);
         if ($width <= 0 && $tty && \function_exists('exec')) {
-            $width = self::parseSttySize((string) @exec('stty size 2>/dev/null')) ?? 0;
+            // Ask the controlling terminal, not stdin, which may be redirected. stderr
+            // is silenced first so a missing terminal does not print a shell error.
+            $width = self::parseSttySize((string) @exec('stty size 2>/dev/null </dev/tty')) ?? 0;
         }
 
         return $width > 0 ? $width : 80;

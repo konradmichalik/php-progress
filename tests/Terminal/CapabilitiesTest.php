@@ -139,4 +139,30 @@ final class CapabilitiesTest extends TestCase
         self::assertSame(77, $caps->width);
         self::assertSame('none', $caps->colors);
     }
+
+    public function testWidthLookupWithRedirectedStdinFallsBackSilently(): void
+    {
+        if (!\function_exists('exec') || PHP_OS_FAMILY === 'Windows') {
+            self::markTestSkipped('stty lookup unavailable');
+        }
+
+        // Without a controlling terminal the shell must not print "cannot open
+        // /dev/tty" (redirection order matters). Only meaningful in CI: a child
+        // started from a developer terminal inherits the terminal and never fails.
+        $code = 'require ' . var_export(__DIR__ . '/../../vendor/autoload.php', true)
+            . '; \\KonradMichalik\\PhpProgress\\Terminal\\Capabilities::detectWidth(true);';
+        $proc = proc_open(
+            ['php', '-r', $code],
+            [0 => ['file', '/dev/null', 'r'], 1 => ['file', '/dev/null', 'w'], 2 => ['pipe', 'w']],
+            $pipes,
+            null,
+            ['PATH' => (string) getenv('PATH')],
+        );
+        self::assertIsResource($proc);
+        $stderr = (string) stream_get_contents($pipes[2]);
+        fclose($pipes[2]);
+        proc_close($proc);
+
+        self::assertSame('', $stderr);
+    }
 }
