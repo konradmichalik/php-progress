@@ -139,6 +139,7 @@ final class ProcTest extends TestCase
         self::assertNotContains('', $seen);
     }
 
+    /** @param resource $stream */
     private function barLive($stream): Live
     {
         return Live::bar(100.0, 'proc')->columns('label', 'bar', 'percent')

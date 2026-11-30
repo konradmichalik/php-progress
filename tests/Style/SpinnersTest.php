@@ -52,8 +52,8 @@ final class SpinnersTest extends TestCase
 
     public function testProceduralPeriods(): void
     {
-        self::assertSame(1100, Spinners::procedural('wave')['period']);
-        self::assertSame(900, Spinners::procedural('comet')['period']);
+        self::assertSame(1100, $this->procedural('wave')['period']);
+        self::assertSame(900, $this->procedural('comet')['period']);
     }
 
     public function testNormalizePadsAndFloorsInterval(): void
@@ -65,7 +65,7 @@ final class SpinnersTest extends TestCase
 
     public function testWaveClosureColored(): void
     {
-        $fn = Spinners::procedural('wave')['fn'];
+        $fn = $this->procedural('wave')['fn'];
         $out = $fn(0.3, $this->frame('truecolor'));
         self::assertSame(5, Text::width(Text::stripAnsi($out)));
         self::assertStringContainsString("\e[", $out); // carries colour
@@ -73,7 +73,7 @@ final class SpinnersTest extends TestCase
 
     public function testWaveClosureMonochrome(): void
     {
-        $fn = Spinners::procedural('wave')['fn'];
+        $fn = $this->procedural('wave')['fn'];
         $out = $fn(0.3, $this->frame('none'));
         self::assertSame(5, Text::width($out));
         self::assertStringNotContainsString("\e[", $out);
@@ -81,21 +81,21 @@ final class SpinnersTest extends TestCase
 
     public function testWaveClosureWithCustomColor(): void
     {
-        $fn = Spinners::procedural('wave', '#7c9cff')['fn'];
+        $fn = $this->procedural('wave', '#7c9cff')['fn'];
         $out = $fn(0.6, $this->frame('truecolor'));
         self::assertSame(5, Text::width(Text::stripAnsi($out)));
     }
 
     public function testCometClosureColored(): void
     {
-        $fn = Spinners::procedural('comet')['fn'];
+        $fn = $this->procedural('comet')['fn'];
         $out = $fn(0.5, $this->frame('truecolor'));
         self::assertSame(9, Text::width(Text::stripAnsi($out)));
     }
 
     public function testCometClosureMonochromeShowsShadeTrail(): void
     {
-        $fn = Spinners::procedural('comet')['fn'];
+        $fn = $this->procedural('comet')['fn'];
         $out = $fn(0.5, $this->frame('none'));
         self::assertSame(9, Text::width($out));
         self::assertSame(1, preg_match('/[▓▒░]/u', $out));
@@ -103,7 +103,7 @@ final class SpinnersTest extends TestCase
 
     public function testCometClosureWithCustomColor(): void
     {
-        $fn = Spinners::procedural('comet', '#d97757')['fn'];
+        $fn = $this->procedural('comet', '#d97757')['fn'];
         $out = $fn(0.1, $this->frame('truecolor'));
         self::assertSame(9, Text::width(Text::stripAnsi($out)));
     }
@@ -111,5 +111,11 @@ final class SpinnersTest extends TestCase
     private function frame(string $colors): Frame
     {
         return new Frame(0.0, 72, new Capabilities(true, 72, $colors, true), new Theme());
+    }
+
+    /** @return array{fn: \Closure(float, Frame): string, period: int} */
+    private function procedural(string $name, ?string $colorHex = null): array
+    {
+        return Spinners::procedural($name, $colorHex) ?? self::fail("no procedural spinner '{$name}'");
     }
 }

@@ -185,6 +185,7 @@ final class LiveSpinnerTest extends TestCase
         self::assertStringContainsString('Schema up to date', Text::stripAnsi($read()));
     }
 
+    /** @param resource $stream */
     private function spinner(string $label, Capabilities $caps, Clock $clock, $stream): Live
     {
         return Live::spinner($label)->to($stream)->caps($caps)->clock($clock)->handleSignals(false);
