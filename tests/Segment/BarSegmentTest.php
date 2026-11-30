@@ -6,9 +6,12 @@ namespace KonradMichalik\PhpProgress\Tests\Segment;
 
 use KonradMichalik\PhpProgress\Segment\BarSegment;
 use KonradMichalik\PhpProgress\Status;
+use KonradMichalik\PhpProgress\Style\Theme;
 use KonradMichalik\PhpProgress\Support\Text;
 use KonradMichalik\PhpProgress\Task;
+use KonradMichalik\PhpProgress\Terminal\Ansi;
 use KonradMichalik\PhpProgress\Tests\TestCase;
+use PHPUnit\Framework\Attributes\DataProvider;
 
 final class BarSegmentTest extends TestCase
 {
@@ -67,5 +70,46 @@ final class BarSegmentTest extends TestCase
         $chunk = (new BarSegment())->renderFlex($task, $this->frame(colors: 'none', nowMs: 300.0), 20);
         self::assertSame(20, Text::width($chunk->plain));
         self::assertNull($chunk->styled);
+    }
+
+    public function testTrackIsDrawnWithOneColourSequence(): void
+    {
+        $task = new Task(100.0);
+        $task->setProgress(43.7, 0.0);
+        $theme = new Theme(shimmer: false);
+        $chunk = (new BarSegment())->renderFlex($task, $this->frame(colors: 'truecolor', theme: $theme), 40);
+
+        $muted = Ansi::fg(Ansi::hex($theme->muted), 'truecolor');
+        self::assertSame(1, substr_count((string) $chunk->styled, $muted));
+    }
+
+    /** @return array<string, array{string, bool}> */
+    public static function depthsAndModes(): array
+    {
+        $cases = [];
+        foreach (['truecolor', '256', 'basic'] as $depth) {
+            $cases["{$depth} determinate"] = [$depth, true];
+            $cases["{$depth} pulse"] = [$depth, false];
+        }
+
+        return $cases;
+    }
+
+    #[DataProvider('depthsAndModes')]
+    public function testNoColourSequenceRepeatsItsPredecessor(string $depth, bool $determinate): void
+    {
+        $task = new Task($determinate ? 100.0 : null);
+        $task->status = Status::Running;
+        $task->setProgress(43.7, 0.0);
+        $chunk = (new BarSegment())->renderFlex($task, $this->frame(colors: $depth, nowMs: 1500.0), 40);
+
+        preg_match_all('/\e\[[0-9;]*m/', (string) $chunk->styled, $m);
+        foreach ($m[0] as $i => $sgr) {
+            if ($i > 0) {
+                self::assertNotSame($m[0][$i - 1], $sgr, 'redundant repeat of ' . json_encode($sgr));
+            }
+        }
+        self::assertSame($chunk->plain, Text::stripAnsi((string) $chunk->styled));
+        self::assertStringEndsWith(Ansi::RESET, (string) $chunk->styled);
     }
 }
