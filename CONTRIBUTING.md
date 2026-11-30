@@ -4,7 +4,7 @@ Thank you for considering contributing to this project! Every contribution is we
 
 ## Requirements
 
-- PHP >= 8.1
+- PHP ~8.3.0 || ~8.4.0 || ~8.5.0 || ~8.6.0
 - Composer >= 2.0
 
 ## Preparation
@@ -35,6 +35,16 @@ vendor/bin/phpunit tests/Render/LayoutTest.php
 composer test:coverage
 ```
 
+## Check and fix the code style
+
+```bash
+# PHP-CS-Fixer, dry run
+composer lint:php
+
+# Apply the fixes
+composer fix:php
+```
+
 ## Run static code analysis
 
 ```bash
@@ -45,7 +55,7 @@ composer analyse
 ## Run all checks
 
 ```bash
-# Static analysis + tests (what CI runs)
+# Code style + static analysis + tests (what CI runs)
 composer check
 ```
 
