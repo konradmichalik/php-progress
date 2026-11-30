@@ -138,6 +138,10 @@ No bridge needed — `to()` accepts a stream or any object exposing `getStream()
 $bar = Progress::bar(500, 'Import')->to($output)->start();
 ```
 
+With ext-pcntl, php-progress restores the cursor on Ctrl+C by handling `SIGINT` and
+`SIGTERM`, but only if your application has not installed its own handler for them;
+then restoring the cursor is up to you (see `handleSignals()`).
+
 ## 🧑‍💻 Contributing
 
 Issues and pull requests are welcome — see [`CONTRIBUTING.md`](CONTRIBUTING.md).

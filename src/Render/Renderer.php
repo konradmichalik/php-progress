@@ -30,7 +30,6 @@ final class Renderer
     private \Closure $clock;
 
     private static bool $shutdownRegistered = false;
-    private static bool $signalsInstalled = false;
     /** @var array<int, resource> */
     private static array $cursorStreams = [];
 
@@ -89,18 +88,23 @@ final class Renderer
      * A default SIGINT (Ctrl+C) terminates the process without running shutdown
      * functions, so the hidden cursor would leak. With ext-pcntl we catch
      * SIGINT/SIGTERM, restore the terminal, then re-raise with the default
-     * disposition to preserve the 128+signo exit code.
+     * disposition to preserve the 128+signo exit code. Signals that PHP code already
+     * handles or ignores are left untouched.
      */
     private static function installSignalHandlers(): void
     {
-        if (self::$signalsInstalled || !\function_exists('pcntl_signal') || !\function_exists('pcntl_async_signals')) {
+        if (!\function_exists('pcntl_signal') || !\function_exists('pcntl_async_signals')) {
             return;
         }
-        self::$signalsInstalled = true;
 
-        pcntl_async_signals(true);
-        pcntl_signal(SIGINT, self::handleSignal(...));
-        pcntl_signal(SIGTERM, self::handleSignal(...));
+        foreach ([SIGINT, SIGTERM] as $signo) {
+            // Only claim signals nobody handled from PHP yet. PHP cannot see a
+            // disposition inherited from the parent (e.g. nohup), it reads as SIG_DFL.
+            if (pcntl_signal_get_handler($signo) === SIG_DFL) {
+                pcntl_async_signals(true);
+                pcntl_signal($signo, self::handleSignal(...));
+            }
+        }
     }
 
     /**

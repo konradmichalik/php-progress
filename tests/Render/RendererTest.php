@@ -178,23 +178,24 @@ final class RendererTest extends TestCase
         }
         $prevInt = pcntl_signal_get_handler(SIGINT);
         $prevTerm = pcntl_signal_get_handler(SIGTERM);
-        $installed = new \ReflectionProperty(Renderer::class, 'signalsInstalled');
-        $installed->setValue(null, false); // force the first-call registration path
+        pcntl_signal(SIGINT, SIG_DFL);
+        pcntl_signal(SIGTERM, SIG_DFL);
 
         try {
             [$s1] = $this->memStream();
             (new Renderer($s1, $this->tty(60), new Theme(), 12.0, new Clock(), false, true))->start();
             self::assertInstanceOf(\Closure::class, pcntl_signal_get_handler(SIGINT));
 
-            // A second start hits the "already installed" guard and returns early.
+            // A second start finds the library handler in place and keeps it.
+            $first = pcntl_signal_get_handler(SIGINT);
             [$s2] = $this->memStream();
             (new Renderer($s2, $this->tty(60), new Theme(), 12.0, new Clock(), false, true))->start();
+            self::assertSame($first, pcntl_signal_get_handler(SIGINT));
             self::assertInstanceOf(\Closure::class, pcntl_signal_get_handler(SIGTERM));
         } finally {
-            pcntl_signal(SIGINT, \is_callable($prevInt) ? $prevInt : SIG_DFL);
-            pcntl_signal(SIGTERM, \is_callable($prevTerm) ? $prevTerm : SIG_DFL);
+            pcntl_signal(SIGINT, $prevInt);
+            pcntl_signal(SIGTERM, $prevTerm);
             pcntl_async_signals(false);
-            $installed->setValue(null, false);
         }
     }
 
