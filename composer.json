@@ -49,10 +49,9 @@
 		"sort-packages": true
 	},
 	"scripts": {
-		"analyse": "phpstan analyse",
 		"check": [
 			"@lint",
-			"@analyse",
+			"@sca",
 			"@test"
 		],
 		"fix": [
@@ -70,12 +69,19 @@
 		],
 		"lint:composer": "@fix:composer --dry-run",
 		"lint:editorconfig": "ec",
-		"lint:php": "php-cs-fixer fix --dry-run --diff",
+		"lint:php": "@fix:php --dry-run",
+		"migration": [
+			"@migration:rector"
+		],
 		"migration:rector": "rector process -c rector.php",
-		"test": "phpunit",
+		"sca": [
+			"@sca:php"
+		],
+		"sca:php": "phpstan analyse --memory-limit=2G",
+		"test": "phpunit --no-coverage",
 		"test:coverage": [
 			"@putenv XDEBUG_MODE=coverage",
-			"phpunit -d pcov.enabled=0 --coverage-text"
+			"phpunit"
 		]
 	}
 }

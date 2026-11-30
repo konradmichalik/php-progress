@@ -51,7 +51,7 @@ The single tools are available as `lint:composer`, `lint:editorconfig` and `lint
 
 ```bash
 # PHPStan, level max
-composer analyse
+composer sca:php
 ```
 
 ## Run all checks

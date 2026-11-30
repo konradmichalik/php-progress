@@ -1,0 +1,16 @@
+name: Tests
+on:
+  push:
+    branches:
+      - '**'
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  tests:
+    uses: konradmichalik/reusable-github-actions/.github/workflows/tests-php.yml@1.0.0
+    with:
+      php-versions: '["8.3", "8.4", "8.5", "8.6"]'
+      dependencies: '["highest", "lowest"]'
