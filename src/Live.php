@@ -2,25 +2,34 @@
 
 declare(strict_types=1);
 
+/*
+ * This file is part of the "php-progress" Composer package.
+ *
+ * (c) Konrad Michalik
+ *
+ * For the full copyright and license information, please view the LICENSE
+ * file that was distributed with this source code.
+ */
+
 namespace KonradMichalik\PhpProgress;
 
-use KonradMichalik\PhpProgress\Render\Layout;
-use KonradMichalik\PhpProgress\Render\Renderer;
-use KonradMichalik\PhpProgress\Render\Segment;
-use KonradMichalik\PhpProgress\Segment\BarSegment;
-use KonradMichalik\PhpProgress\Segment\CountSegment;
-use KonradMichalik\PhpProgress\Segment\ElapsedSegment;
-use KonradMichalik\PhpProgress\Segment\EtaSegment;
-use KonradMichalik\PhpProgress\Segment\FieldsSegment;
-use KonradMichalik\PhpProgress\Segment\LabelSegment;
-use KonradMichalik\PhpProgress\Segment\PercentSegment;
-use KonradMichalik\PhpProgress\Segment\RateSegment;
-use KonradMichalik\PhpProgress\Segment\SpinnerSegment;
-use KonradMichalik\PhpProgress\Style\Spinners;
-use KonradMichalik\PhpProgress\Style\Theme;
+use Closure;
+use InvalidArgumentException;
+use KonradMichalik\PhpProgress\Render\{Layout, Renderer, Segment};
+use KonradMichalik\PhpProgress\Segment\{BarSegment, CountSegment, ElapsedSegment, EtaSegment, FieldsSegment, LabelSegment, PercentSegment, RateSegment, SpinnerSegment};
+use KonradMichalik\PhpProgress\Style\{Spinners, Theme};
 use KonradMichalik\PhpProgress\Support\Text;
-use KonradMichalik\PhpProgress\Terminal\Ansi;
-use KonradMichalik\PhpProgress\Terminal\Capabilities;
+use KonradMichalik\PhpProgress\Terminal\{Ansi, Capabilities};
+use LogicException;
+use RuntimeException;
+use Throwable;
+
+use function defined;
+use function in_array;
+use function is_object;
+use function is_resource;
+use function is_string;
+use function sprintf;
 
 /**
  * The user-facing handle: one dynamic live line.
@@ -50,20 +59,28 @@ final class Live
     private string $spinnerStyle = 'dots';
     /** @var array{frames: list<string>, interval: int}|null */
     private ?array $customFrames = null;
-    /** @var (\Closure(float, \KonradMichalik\PhpProgress\Frame): string)|null */
-    private ?\Closure $spinnerFn = null;
+    /** @var (Closure(float, Frame): string)|null */
+    private ?Closure $spinnerFn = null;
     private int $spinnerPeriodMs = 1000;
     private ?string $spinnerColor = null;
     /** @var (callable(): float)|null */
-    private $clock = null;
+    private $clock;
 
     /** @param list<string|Segment> $columns */
     private function __construct(?float $total, string $label, array $columns)
     {
         $this->task = new Task($total, $label);
         $this->columns = $columns;
-        $stream = \defined('STDERR') ? STDERR : fopen('php://stderr', 'w');
-        $this->stream = \is_resource($stream) ? $stream : throw new \RuntimeException('php-progress: unable to open STDERR');
+        $stream = defined('STDERR') ? \STDERR : fopen('php://stderr', 'w');
+        $this->stream = is_resource($stream) ? $stream : throw new RuntimeException('php-progress: unable to open STDERR');
+    }
+
+    /** Safety net: a forgotten finish() must never leave a hidden cursor behind. */
+    public function __destruct()
+    {
+        if (null !== $this->renderer && !$this->task->status->finished()) {
+            $this->stop();
+        }
     }
 
     public static function bar(?float $total = null, string $label = ''): self
@@ -87,11 +104,11 @@ final class Live
     public function to($target): self
     {
         $this->assertNotStarted(__FUNCTION__);
-        if (\is_object($target) && method_exists($target, 'getStream')) {
+        if (is_object($target) && method_exists($target, 'getStream')) {
             $target = $target->getStream();
         }
-        if (!\is_resource($target)) {
-            throw new \InvalidArgumentException('to() expects a stream resource or an object with getStream()');
+        if (!is_resource($target)) {
+            throw new InvalidArgumentException('to() expects a stream resource or an object with getStream()');
         }
         $this->stream = $target;
 
@@ -103,8 +120,8 @@ final class Live
     {
         $this->assertNotStarted(__FUNCTION__);
         foreach ($columns as $column) {
-            if (\is_string($column) && !\in_array($column, self::COLUMNS, true)) {
-                throw new \InvalidArgumentException(sprintf("Unknown column '%s', expected one of: %s", $column, implode(', ', self::COLUMNS)));
+            if (is_string($column) && !in_array($column, self::COLUMNS, true)) {
+                throw new InvalidArgumentException(sprintf("Unknown column '%s', expected one of: %s", $column, implode(', ', self::COLUMNS)));
             }
         }
         $this->columns = array_values($columns);
@@ -178,8 +195,8 @@ final class Live
     public function unit(string $unit): self
     {
         $this->assertNotStarted(__FUNCTION__);
-        if (!\in_array($unit, self::UNITS, true)) {
-            throw new \InvalidArgumentException(sprintf("Unknown unit '%s', expected one of: %s", $unit, implode(', ', self::UNITS)));
+        if (!in_array($unit, self::UNITS, true)) {
+            throw new InvalidArgumentException(sprintf("Unknown unit '%s', expected one of: %s", $unit, implode(', ', self::UNITS)));
         }
         $this->task->unit = $unit;
 
@@ -198,8 +215,8 @@ final class Live
     public function frames(array $frames, int $intervalMs = 100): self
     {
         $this->assertNotStarted(__FUNCTION__);
-        if ($frames === []) {
-            throw new \InvalidArgumentException('frames() requires at least one frame');
+        if ([] === $frames) {
+            throw new InvalidArgumentException('frames() requires at least one frame');
         }
         $this->customFrames = Spinners::normalize($frames, $intervalMs);
 
@@ -212,9 +229,9 @@ final class Live
      * ANSI colour; its plain width must stay constant across phases. This is the
      * same idea the bar uses for shimmer and pulse.
      *
-     * @param \Closure(float, \KonradMichalik\PhpProgress\Frame): string $fn
+     * @param Closure(float, Frame): string $fn
      */
-    public function spinnerFn(\Closure $fn, int $periodMs = 1000): self
+    public function spinnerFn(Closure $fn, int $periodMs = 1000): self
     {
         $this->assertNotStarted(__FUNCTION__);
         $this->spinnerFn = $fn;
@@ -223,7 +240,7 @@ final class Live
         return $this;
     }
 
-    /** @throws \InvalidArgumentException unless $hex is `#rrggbb` or `#rgb` */
+    /** @throws InvalidArgumentException unless $hex is `#rrggbb` or `#rgb` */
     public function color(string $hex): self
     {
         $this->assertNotStarted(__FUNCTION__);
@@ -254,10 +271,10 @@ final class Live
 
     public function start(): self
     {
-        if ($this->renderer !== null) {
+        if (null !== $this->renderer) {
             return $this;
         }
-        $refreshWidth = $this->caps === null;
+        $refreshWidth = null === $this->caps;
         $caps = $this->caps ?? Capabilities::detect($this->stream);
         $theme = $this->theme ?? ($caps->unicode ? new Theme() : Theme::ascii());
         $this->renderer = new Renderer($this->stream, $caps, $theme, $this->fps, $this->clock, $refreshWidth, $this->handleSignals, $this->taskbar);
@@ -333,7 +350,7 @@ final class Live
     public function println(string $message): self
     {
         $this->ensureStarted();
-        if ($this->renderer !== null && $this->layout !== null) {
+        if (null !== $this->renderer && null !== $this->layout) {
             $this->renderer->println($message, $this->task, $this->layout);
         }
 
@@ -363,7 +380,7 @@ final class Live
     /** Complete: fills the bar and persists as success. */
     public function finish(?string $text = null): void
     {
-        if ($this->task->total !== null) {
+        if (null !== $this->task->total) {
             $this->task->setProgress($this->task->total, $this->now());
         }
         $this->end(Status::Success, $text);
@@ -384,7 +401,7 @@ final class Live
             }
 
             return $result;
-        } catch (\Throwable $e) {
+        } catch (Throwable $e) {
             if (!$this->task->status->finished()) {
                 $this->fail();
             }
@@ -397,24 +414,16 @@ final class Live
         return $this->task;
     }
 
-    /** Safety net: a forgotten finish() must never leave a hidden cursor behind. */
-    public function __destruct()
-    {
-        if ($this->renderer !== null && !$this->task->status->finished()) {
-            $this->stop();
-        }
-    }
-
     private function assertNotStarted(string $method): void
     {
-        if ($this->renderer !== null) {
-            throw new \LogicException("{$method}() must be called before the live line starts");
+        if (null !== $this->renderer) {
+            throw new LogicException("{$method}() must be called before the live line starts");
         }
     }
 
     private function ensureStarted(): void
     {
-        if ($this->renderer === null) {
+        if (null === $this->renderer) {
             $this->start();
         }
     }
@@ -425,8 +434,8 @@ final class Live
             return;
         }
         $this->task->status = $status;
-        $this->task->finalText = $text === null ? null : Text::sanitize($text);
-        if ($this->renderer !== null && $this->layout !== null) {
+        $this->task->finalText = null === $text ? null : Text::sanitize($text);
+        if (null !== $this->renderer && null !== $this->layout) {
             $this->renderer->finish($this->task, $this->layout, $this->transient);
         }
     }
@@ -439,7 +448,7 @@ final class Live
     /** Single guarded repaint: renderer and layout are always set as a pair in start(). */
     private function paint(bool $force = false): void
     {
-        if ($this->renderer !== null && $this->layout !== null) {
+        if (null !== $this->renderer && null !== $this->layout) {
             $this->renderer->draw($this->task, $this->layout, $force);
         }
     }
@@ -479,15 +488,15 @@ final class Live
      */
     private function resolveSpinner(Capabilities $caps): SpinnerSegment
     {
-        if ($this->spinnerFn !== null) {
+        if (null !== $this->spinnerFn) {
             return new SpinnerSegment([], 100, $this->spinnerColor, $this->spinnerFn, $this->spinnerPeriodMs);
         }
-        if ($this->customFrames !== null) {
+        if (null !== $this->customFrames) {
             return new SpinnerSegment($this->customFrames['frames'], $this->customFrames['interval'], $this->spinnerColor);
         }
         if ($caps->unicode && Spinners::isProcedural($this->spinnerStyle)) {
             $proc = Spinners::procedural($this->spinnerStyle, $this->spinnerColor);
-            if ($proc !== null) {
+            if (null !== $proc) {
                 return new SpinnerSegment([], 100, $this->spinnerColor, $proc['fn'], $proc['period']);
             }
         }

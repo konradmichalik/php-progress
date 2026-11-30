@@ -2,7 +2,21 @@
 
 declare(strict_types=1);
 
+/*
+ * This file is part of the "php-progress" Composer package.
+ *
+ * (c) Konrad Michalik
+ *
+ * For the full copyright and license information, please view the LICENSE
+ * file that was distributed with this source code.
+ */
+
 namespace KonradMichalik\PhpProgress\Terminal;
+
+use InvalidArgumentException;
+
+use function sprintf;
+use function strlen;
 
 final class Ansi
 {
@@ -18,16 +32,16 @@ final class Ansi
     /**
      * Validate a `#rrggbb` or `#rgb` colour and return it as `#rrggbb`.
      *
-     * @throws \InvalidArgumentException
+     * @throws InvalidArgumentException
      */
     public static function normalizeHex(string $hex): string
     {
-        if (preg_match('/^#([0-9a-f]{3}|[0-9a-f]{6})$/iD', $hex, $m) !== 1) {
-            throw new \InvalidArgumentException(sprintf("Invalid colour '%s', expected #rrggbb or #rgb", $hex));
+        if (1 !== preg_match('/^#([0-9a-f]{3}|[0-9a-f]{6})$/iD', $hex, $m)) {
+            throw new InvalidArgumentException(sprintf("Invalid colour '%s', expected #rrggbb or #rgb", $hex));
         }
 
-        return strlen($m[1]) === 3
-            ? '#' . $m[1][0] . $m[1][0] . $m[1][1] . $m[1][1] . $m[1][2] . $m[1][2]
+        return 3 === strlen($m[1])
+            ? '#'.$m[1][0].$m[1][0].$m[1][1].$m[1][1].$m[1][2].$m[1][2]
             : $hex;
     }
 
@@ -46,6 +60,7 @@ final class Ansi
     /**
      * @param array{0:int,1:int,2:int} $a
      * @param array{0:int,1:int,2:int} $b
+     *
      * @return array{0:int,1:int,2:int}
      */
     public static function mix(array $a, array $b, float $t): array
@@ -89,6 +104,12 @@ final class Ansi
         return 16 + 36 * $q($r) + 6 * $q($g) + $q($b);
     }
 
+    /** OSC 9;4 taskbar/title progress. state: 0=clear, 1=normal, 3=indeterminate */
+    public static function osc94(int $state, int $pct = 0): string
+    {
+        return "\e]9;4;{$state};{$pct}\x07";
+    }
+
     /** @param array{0:int,1:int,2:int} $rgb */
     private static function toBasic(array $rgb): string
     {
@@ -96,11 +117,5 @@ final class Ansi
         $code = 30 + (($r > 127) ? 1 : 0) + (($g > 127) ? 2 : 0) + (($b > 127) ? 4 : 0);
 
         return "\e[{$code}m";
-    }
-
-    /** OSC 9;4 taskbar/title progress. state: 0=clear, 1=normal, 3=indeterminate */
-    public static function osc94(int $state, int $pct = 0): string
-    {
-        return "\e]9;4;{$state};{$pct}\x07";
     }
 }

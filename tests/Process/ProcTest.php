@@ -2,16 +2,29 @@
 
 declare(strict_types=1);
 
+/*
+ * This file is part of the "php-progress" Composer package.
+ *
+ * (c) Konrad Michalik
+ *
+ * For the full copyright and license information, please view the LICENSE
+ * file that was distributed with this source code.
+ */
+
 namespace KonradMichalik\PhpProgress\Tests\Process;
 
-use KonradMichalik\PhpProgress\Live;
+use Closure;
+use InvalidArgumentException;
+use KonradMichalik\PhpProgress\{Live, Progress, Status};
 use KonradMichalik\PhpProgress\Process\Proc;
-use KonradMichalik\PhpProgress\Progress;
-use KonradMichalik\PhpProgress\Status;
 use KonradMichalik\PhpProgress\Support\Text;
 use KonradMichalik\PhpProgress\Terminal\Ansi;
 use KonradMichalik\PhpProgress\Tests\TestCase;
 use PHPUnit\Framework\Attributes\DataProvider;
+use ReflectionMethod;
+use RuntimeException;
+
+use function strlen;
 
 final class ProcTest extends TestCase
 {
@@ -101,10 +114,10 @@ final class ProcTest extends TestCase
         self::assertStringContainsString('MARKER', $seen);
     }
 
-    /** @return array<string, array{\Closure(Proc): Proc}> */
+    /** @return array<string, array{Closure(Proc): Proc}> */
     public static function throwingCallbacks(): array
     {
-        $boom = static fn () => throw new \RuntimeException('boom');
+        $boom = static fn () => throw new RuntimeException('boom');
 
         return [
             'parse' => [static fn (Proc $p): Proc => $p->parse($boom)],
@@ -112,9 +125,9 @@ final class ProcTest extends TestCase
         ];
     }
 
-    /** @param \Closure(Proc): Proc $attach */
+    /** @param Closure(Proc): Proc $attach */
     #[DataProvider('throwingCallbacks')]
-    public function testThrowingCallbackFailsTheLiveLineBeforePropagating(\Closure $attach): void
+    public function testThrowingCallbackFailsTheLiveLineBeforePropagating(Closure $attach): void
     {
         [$stream, $read] = $this->memStream();
         $live = $this->barLive($stream);
@@ -122,7 +135,7 @@ final class ProcTest extends TestCase
             // exec: the child is the sleeping process itself, so terminating it ends the test promptly.
             $attach(Progress::process(['bash', '-c', 'echo 1%; exec sleep 30']))->live($live)->run();
             self::fail('exception expected');
-        } catch (\RuntimeException $e) {
+        } catch (RuntimeException $e) {
             self::assertSame('boom', $e->getMessage());
         }
 
@@ -133,7 +146,7 @@ final class ProcTest extends TestCase
     public function testLabelIsUsedForDefaultLive(): void
     {
         $proc = Progress::process(['true'])->label('rsync media');
-        $method = new \ReflectionMethod(Proc::class, 'defaultLive');
+        $method = new ReflectionMethod(Proc::class, 'defaultLive');
         $live = $method->invoke($proc);
         self::assertInstanceOf(Live::class, $live);
     }
@@ -141,7 +154,7 @@ final class ProcTest extends TestCase
     public function testDefaultLiveBarWhenParserSet(): void
     {
         $proc = Progress::process(['true'])->parse(static fn () => null);
-        $method = new \ReflectionMethod(Proc::class, 'defaultLive');
+        $method = new ReflectionMethod(Proc::class, 'defaultLive');
         self::assertInstanceOf(Live::class, $method->invoke($proc));
     }
 
@@ -160,17 +173,17 @@ final class ProcTest extends TestCase
         self::assertNotContains('', $seen);
     }
 
+    public function testUnknownWatchStreamThrows(): void
+    {
+        $this->expectException(InvalidArgumentException::class);
+        $this->expectExceptionMessage("Unknown stream 'stdrr', expected one of: stdout, stderr");
+        Progress::process(['true'])->from('stdrr');
+    }
+
     /** @param resource $stream */
     private function barLive($stream): Live
     {
         return Live::bar(100.0, 'proc')->columns('label', 'bar', 'percent')
             ->to($stream)->caps($this->tty(60))->handleSignals(false)->fps(1000.0);
-    }
-
-    public function testUnknownWatchStreamThrows(): void
-    {
-        $this->expectException(\InvalidArgumentException::class);
-        $this->expectExceptionMessage("Unknown stream 'stdrr', expected one of: stdout, stderr");
-        Progress::process(['true'])->from('stdrr');
     }
 }

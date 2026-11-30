@@ -2,14 +2,24 @@
 
 declare(strict_types=1);
 
+/*
+ * This file is part of the "php-progress" Composer package.
+ *
+ * (c) Konrad Michalik
+ *
+ * For the full copyright and license information, please view the LICENSE
+ * file that was distributed with this source code.
+ */
+
 namespace KonradMichalik\PhpProgress\Segment;
 
-use KonradMichalik\PhpProgress\Frame;
-use KonradMichalik\PhpProgress\Render\Chunk;
-use KonradMichalik\PhpProgress\Render\Segment;
+use KonradMichalik\PhpProgress\{Frame, Task};
+use KonradMichalik\PhpProgress\Render\{Chunk, Segment};
 use KonradMichalik\PhpProgress\Support\Text;
-use KonradMichalik\PhpProgress\Task;
 use KonradMichalik\PhpProgress\Terminal\Ansi;
+
+use function sprintf;
+use function strlen;
 
 final class CountSegment implements Segment
 {
@@ -30,16 +40,16 @@ final class CountSegment implements Segment
 
     public function render(Task $task, Frame $frame, int $level): ?Chunk
     {
-        if ($task->total === null) {
+        if (null === $task->total) {
             return null;
         }
-        if ($task->unit === 'bytes') {
-            $plain = Text::bytes($task->completed) . '/' . Text::bytes($task->total);
+        if ('bytes' === $task->unit) {
+            $plain = Text::bytes($task->completed).'/'.Text::bytes($task->total);
         } else {
-            $digits = \strlen((string) (int) $task->total);
+            $digits = strlen((string) (int) $task->total);
             $plain = sprintf("%{$digits}d/%d", (int) $task->completed, (int) $task->total);
         }
-        $styled = $frame->colored() ? Ansi::DIM . $plain . Ansi::RESET : null;
+        $styled = $frame->colored() ? Ansi::DIM.$plain.Ansi::RESET : null;
 
         return new Chunk($plain, $styled);
     }

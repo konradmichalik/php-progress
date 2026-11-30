@@ -4,7 +4,7 @@
 
 `konradmichalik/php-progress` is a dependency-free CLI progress bar and spinner library for PHP. It renders a single dynamic line with sub-cell smooth bars and truecolor gradients that reflows as information appears.
 
-- PHP `^8.1`, only `ext-mbstring` at runtime
+- PHP `~8.3.0 || ~8.4.0 || ~8.5.0 || ~8.6.0`, only `ext-mbstring` at runtime
 - Framework-agnostic. Symfony Console or TYPO3 commands pass `$output->getStream()` to `->to()`
 - License: GPL-3.0-or-later
 
@@ -29,7 +29,8 @@ composer install
 composer test                # phpunit
 composer test:coverage       # line coverage, needs Xdebug or PCOV
 composer analyse             # phpstan analyse
-composer check               # analyse + test, what CI runs
+composer lint:php            # php-cs-fixer dry run, `composer fix:php` applies it
+composer check               # lint:php + analyse + test, the same checks as CI
 composer validate --strict   # also run in CI
 php examples/showcase.php all   # see it in a real terminal
 ```
@@ -50,12 +51,12 @@ vendor/bin/phpunit tests/Render/LayoutTest.php
 
 - Every PHP file starts with `declare(strict_types=1);`
 - PHPStan runs at level `max` on `src/` and `tests/` (`phpstan.neon`)
-- CI lints `src` and `tests` with `php -l` on PHP 8.1 to 8.5, so keep code compatible with 8.1
-- No PHP-CS-Fixer, Rector or other linter is configured
+- CI lints `src` and `tests` with `php -l` on PHP 8.3 to 8.6, so keep code compatible with 8.3
+- PHP-CS-Fixer with `konradmichalik/php-cs-fixer-preset` (`.php-cs-fixer.php`), run `composer fix:php` before committing. No Rector is configured
 
 ## Git workflow
 
 - Commit format: `<type>: <description>` with type one of feat, fix, refactor, docs, test, chore, perf, ci
 - No co-author trailers
-- CI (`.github/workflows/ci.yml`) runs tests on PHP 8.1 to 8.5, PHPStan on 8.3 and coverage on 8.3
+- CI (`.github/workflows/ci.yml`) runs tests on PHP 8.3 to 8.6, PHPStan on 8.3, coverage on 8.3 and PHP-CS-Fixer on 8.5
 - Open a pull request, ideally referencing an issue. See `CONTRIBUTING.md`

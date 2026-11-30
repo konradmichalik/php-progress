@@ -2,6 +2,15 @@
 
 declare(strict_types=1);
 
+/*
+ * This file is part of the "php-progress" Composer package.
+ *
+ * (c) Konrad Michalik
+ *
+ * For the full copyright and license information, please view the LICENSE
+ * file that was distributed with this source code.
+ */
+
 namespace KonradMichalik\PhpProgress;
 
 use KonradMichalik\PhpProgress\Support\Text;
@@ -36,7 +45,7 @@ final class Task
 
     public function fraction(): ?float
     {
-        if ($this->total === null || $this->total <= 0) {
+        if (null === $this->total || $this->total <= 0) {
             return null;
         }
 
@@ -50,14 +59,14 @@ final class Task
 
     public function setProgress(float $completed, float $nowMs): void
     {
-        $this->completed = $this->total !== null ? min($completed, $this->total) : $completed;
+        $this->completed = null !== $this->total ? min($completed, $this->total) : $completed;
         $this->rate->add($nowMs, $this->completed);
     }
 
     public function set(string $key, ?string $value, bool $sticky = false): void
     {
         $key = Text::sanitize($key);
-        if ($value === null) {
+        if (null === $value) {
             unset($this->fields[$key], $this->sticky[$key]);
 
             return;
@@ -85,7 +94,7 @@ final class Task
 
     public function hasStickyFields(): bool
     {
-        return $this->sticky !== [];
+        return [] !== $this->sticky;
     }
 
     public function elapsedSeconds(float $nowMs): float

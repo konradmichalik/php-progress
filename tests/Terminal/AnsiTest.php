@@ -2,8 +2,18 @@
 
 declare(strict_types=1);
 
+/*
+ * This file is part of the "php-progress" Composer package.
+ *
+ * (c) Konrad Michalik
+ *
+ * For the full copyright and license information, please view the LICENSE
+ * file that was distributed with this source code.
+ */
+
 namespace KonradMichalik\PhpProgress\Tests\Terminal;
 
+use InvalidArgumentException;
 use KonradMichalik\PhpProgress\Terminal\Ansi;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
@@ -36,7 +46,7 @@ final class AnsiTest extends TestCase
     #[DataProvider('invalidColours')]
     public function testNormalizeHexRejectsEverythingElse(string $input): void
     {
-        $this->expectException(\InvalidArgumentException::class);
+        $this->expectException(InvalidArgumentException::class);
         $this->expectExceptionMessage("Invalid colour '{$input}'");
         Ansi::normalizeHex($input);
     }

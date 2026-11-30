@@ -2,11 +2,25 @@
 
 declare(strict_types=1);
 
+/*
+ * This file is part of the "php-progress" Composer package.
+ *
+ * (c) Konrad Michalik
+ *
+ * For the full copyright and license information, please view the LICENSE
+ * file that was distributed with this source code.
+ */
+
 namespace KonradMichalik\PhpProgress\Tests;
 
+use InvalidArgumentException;
 use KonradMichalik\PhpProgress\Live;
 use KonradMichalik\PhpProgress\Style\Theme;
 use KonradMichalik\PhpProgress\Support\Text;
+
+use function array_slice;
+use function count;
+use function strlen;
 
 final class LiveBarTest extends TestCase
 {
@@ -27,13 +41,13 @@ final class LiveBarTest extends TestCase
             [$stream, $read] = $this->memStream();
             $clock = new Clock();
             $bar = $this->bar(100.0, 'Content Migration Project', $width, $clock, $stream)->start();
-            for ($i = 0; $i < 100; $i++) {
+            for ($i = 0; $i < 100; ++$i) {
                 $clock->ms += 120;
                 $bar->advance();
-                if ($i === 30) {
+                if (30 === $i) {
                     $bar->set('table', 'tx_sitepackage_domain_model_item');
                 }
-                if ($i === 60) {
+                if (60 === $i) {
                     $bar->clear('table');
                 }
             }
@@ -73,7 +87,7 @@ final class LiveBarTest extends TestCase
         [$stream, $read] = $this->memStream();
         $clock = new Clock();
         $bar = $this->bar(1000.0, 'A very long migration label that will not fit', 34, $clock, $stream)->start();
-        for ($i = 0; $i < 500; $i++) {
+        for ($i = 0; $i < 500; ++$i) {
             $clock->ms += 50;
             $bar->advance();
         }
@@ -91,7 +105,7 @@ final class LiveBarTest extends TestCase
         $clock = new Clock();
         $bar = Live::bar(100.0, 'x')->columns('bar', 'percent')
             ->to($stream)->caps($this->tty(60))->clock($clock)->handleSignals(false)->start();
-        for ($i = 0; $i < 100; $i++) {
+        for ($i = 0; $i < 100; ++$i) {
             $clock->ms += 100;
             $bar->advance();
         }
@@ -108,7 +122,7 @@ final class LiveBarTest extends TestCase
         [$stream, $read] = $this->memStream();
         $clock = new Clock();
         $bar = $this->bar(null, 'Streaming', 60, $clock, $stream)->start();
-        for ($i = 0; $i < 10; $i++) {
+        for ($i = 0; $i < 10; ++$i) {
             $clock->ms += 100;
             $bar->tick();
         }
@@ -231,7 +245,7 @@ final class LiveBarTest extends TestCase
 
     public function testEmptyCustomFramesAreRejected(): void
     {
-        $this->expectException(\InvalidArgumentException::class);
+        $this->expectException(InvalidArgumentException::class);
         Live::spinner('x')->frames([]);
     }
 

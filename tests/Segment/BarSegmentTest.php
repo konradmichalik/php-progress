@@ -2,13 +2,21 @@
 
 declare(strict_types=1);
 
+/*
+ * This file is part of the "php-progress" Composer package.
+ *
+ * (c) Konrad Michalik
+ *
+ * For the full copyright and license information, please view the LICENSE
+ * file that was distributed with this source code.
+ */
+
 namespace KonradMichalik\PhpProgress\Tests\Segment;
 
 use KonradMichalik\PhpProgress\Segment\BarSegment;
-use KonradMichalik\PhpProgress\Status;
+use KonradMichalik\PhpProgress\{Status, Task};
 use KonradMichalik\PhpProgress\Style\Theme;
 use KonradMichalik\PhpProgress\Support\Text;
-use KonradMichalik\PhpProgress\Task;
 use KonradMichalik\PhpProgress\Terminal\Ansi;
 use KonradMichalik\PhpProgress\Tests\TestCase;
 use PHPUnit\Framework\Attributes\DataProvider;
@@ -106,7 +114,7 @@ final class BarSegmentTest extends TestCase
         preg_match_all('/\e\[[0-9;]*m/', (string) $chunk->styled, $m);
         foreach ($m[0] as $i => $sgr) {
             if ($i > 0) {
-                self::assertNotSame($m[0][$i - 1], $sgr, 'redundant repeat of ' . json_encode($sgr));
+                self::assertNotSame($m[0][$i - 1], $sgr, 'redundant repeat of '.json_encode($sgr));
             }
         }
         self::assertSame($chunk->plain, Text::stripAnsi((string) $chunk->styled));

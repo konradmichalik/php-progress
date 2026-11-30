@@ -2,11 +2,24 @@
 
 declare(strict_types=1);
 
+/*
+ * This file is part of the "php-progress" Composer package.
+ *
+ * (c) Konrad Michalik
+ *
+ * For the full copyright and license information, please view the LICENSE
+ * file that was distributed with this source code.
+ */
+
 namespace KonradMichalik\PhpProgress\Tests\Terminal;
 
 use KonradMichalik\PhpProgress\Terminal\Capabilities;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
+
+use function assert;
+use function function_exists;
+use function is_resource;
 
 final class CapabilitiesTest extends TestCase
 {
@@ -26,7 +39,7 @@ final class CapabilitiesTest extends TestCase
     protected function tearDown(): void
     {
         foreach ($this->savedEnv as $key => $value) {
-            if ($value === false) {
+            if (false === $value) {
                 putenv($key);
             } else {
                 putenv("{$key}={$value}");
@@ -56,7 +69,7 @@ final class CapabilitiesTest extends TestCase
     #[DataProvider('noColorValues')]
     public function testNoColorFollowsTheConvention(?string $value, string $expected): void
     {
-        if ($value !== null) {
+        if (null !== $value) {
             putenv("NO_COLOR={$value}");
         }
         putenv('COLORTERM=truecolor');
@@ -137,7 +150,7 @@ final class CapabilitiesTest extends TestCase
     public function testParseSttySize(): void
     {
         self::assertSame(80, Capabilities::parseSttySize('24 80'));
-        self::assertSame(120, Capabilities::parseSttySize("  40 120  "));
+        self::assertSame(120, Capabilities::parseSttySize('  40 120  '));
         self::assertNull(Capabilities::parseSttySize(''));
         self::assertNull(Capabilities::parseSttySize('garbage'));
     }
@@ -146,7 +159,7 @@ final class CapabilitiesTest extends TestCase
     {
         putenv('COLUMNS=77');
         $stream = fopen('php://temp', 'w+');
-        \assert(\is_resource($stream));
+        assert(is_resource($stream));
         $caps = Capabilities::detect($stream);
         fclose($stream);
 
@@ -157,15 +170,15 @@ final class CapabilitiesTest extends TestCase
 
     public function testWidthLookupWithRedirectedStdinFallsBackSilently(): void
     {
-        if (!\function_exists('exec') || PHP_OS_FAMILY === 'Windows') {
+        if (!function_exists('exec') || \PHP_OS_FAMILY === 'Windows') {
             self::markTestSkipped('stty lookup unavailable');
         }
 
         // Without a controlling terminal the shell must not print "cannot open
         // /dev/tty" (redirection order matters). Only meaningful in CI: a child
         // started from a developer terminal inherits the terminal and never fails.
-        $code = 'require ' . var_export(__DIR__ . '/../../vendor/autoload.php', true)
-            . '; \\KonradMichalik\\PhpProgress\\Terminal\\Capabilities::detectWidth(true);';
+        $code = 'require '.var_export(__DIR__.'/../../vendor/autoload.php', true)
+            .'; \\KonradMichalik\\PhpProgress\\Terminal\\Capabilities::detectWidth(true);';
         $proc = proc_open(
             ['php', '-r', $code],
             [0 => ['file', '/dev/null', 'r'], 1 => ['file', '/dev/null', 'w'], 2 => ['pipe', 'w']],

@@ -2,6 +2,15 @@
 
 declare(strict_types=1);
 
+/*
+ * This file is part of the "php-progress" Composer package.
+ *
+ * (c) Konrad Michalik
+ *
+ * For the full copyright and license information, please view the LICENSE
+ * file that was distributed with this source code.
+ */
+
 namespace KonradMichalik\PhpProgress\Tests;
 
 use KonradMichalik\PhpProgress\Frame;
@@ -9,6 +18,9 @@ use KonradMichalik\PhpProgress\Style\Theme;
 use KonradMichalik\PhpProgress\Support\Text;
 use KonradMichalik\PhpProgress\Terminal\Capabilities;
 use PHPUnit\Framework\TestCase as BaseTestCase;
+
+use function assert;
+use function is_resource;
 
 /**
  * Shared helpers: an in-memory output stream, frame extraction from the raw
@@ -25,7 +37,7 @@ abstract class TestCase extends BaseTestCase
     protected function memStream(): array
     {
         $stream = fopen('php://temp', 'w+');
-        \assert(\is_resource($stream));
+        assert(is_resource($stream));
 
         return [$stream, static function () use ($stream): string {
             rewind($stream);

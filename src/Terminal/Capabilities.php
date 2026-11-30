@@ -2,7 +2,18 @@
 
 declare(strict_types=1);
 
+/*
+ * This file is part of the "php-progress" Composer package.
+ *
+ * (c) Konrad Michalik
+ *
+ * For the full copyright and license information, please view the LICENSE
+ * file that was distributed with this source code.
+ */
+
 namespace KonradMichalik\PhpProgress\Terminal;
+
+use function function_exists;
 
 final class Capabilities
 {
@@ -11,8 +22,7 @@ final class Capabilities
         public readonly int $width,
         public readonly string $colors,   // 'truecolor' | '256' | 'basic' | 'none'
         public readonly bool $unicode,
-    ) {
-    }
+    ) {}
 
     /** @param resource $stream */
     public static function detect($stream): self
@@ -32,14 +42,14 @@ final class Capabilities
         $colors = 'none';
         // no-color.org: the variable only counts when it is set and not empty.
         $noColor = getenv('NO_COLOR');
-        if ($tty && ($noColor === false || $noColor === '')) {
+        if ($tty && (false === $noColor || '' === $noColor)) {
             $ct = strtolower((string) getenv('COLORTERM'));
             $term = strtolower((string) getenv('TERM'));
             if (str_contains($ct, 'truecolor') || str_contains($ct, '24bit')) {
                 $colors = 'truecolor';
             } elseif (str_contains($term, '256color')) {
                 $colors = '256';
-            } elseif ($term !== '' && $term !== 'dumb') {
+            } elseif ('' !== $term && 'dumb' !== $term) {
                 $colors = 'basic';
             }
         }
@@ -54,7 +64,7 @@ final class Capabilities
     public static function detectWidth(bool $tty): int
     {
         $width = (int) (getenv('COLUMNS') ?: 0);
-        if ($width <= 0 && $tty && \function_exists('exec')) {
+        if ($width <= 0 && $tty && function_exists('exec')) {
             // Ask the controlling terminal, not stdin, which may be redirected. stderr
             // is silenced first so a missing terminal does not print a shell error.
             $width = self::parseSttySize((string) @exec('stty size 2>/dev/null </dev/tty')) ?? 0;
@@ -66,6 +76,6 @@ final class Capabilities
     /** Extract the column count from `stty size` output ("<rows> <cols>"); null if unparseable. */
     public static function parseSttySize(string $out): ?int
     {
-        return preg_match('/^\d+\s+(\d+)$/', trim($out), $m) === 1 ? (int) $m[1] : null;
+        return 1 === preg_match('/^\d+\s+(\d+)$/', trim($out), $m) ? (int) $m[1] : null;
     }
 }

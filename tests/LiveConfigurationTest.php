@@ -2,19 +2,31 @@
 
 declare(strict_types=1);
 
+/*
+ * This file is part of the "php-progress" Composer package.
+ *
+ * (c) Konrad Michalik
+ *
+ * For the full copyright and license information, please view the LICENSE
+ * file that was distributed with this source code.
+ */
+
 namespace KonradMichalik\PhpProgress\Tests;
 
+use Closure;
+use InvalidArgumentException;
 use KonradMichalik\PhpProgress\Live;
 use KonradMichalik\PhpProgress\Segment\LabelSegment;
 use KonradMichalik\PhpProgress\Style\Theme;
 use KonradMichalik\PhpProgress\Terminal\Capabilities;
+use LogicException;
 use PHPUnit\Framework\Attributes\DataProvider;
 
 final class LiveConfigurationTest extends TestCase
 {
     public function testUnknownColumnNameThrowsAndListsValidOnes(): void
     {
-        $this->expectException(\InvalidArgumentException::class);
+        $this->expectException(InvalidArgumentException::class);
         $this->expectExceptionMessage("Unknown column 'percnt', expected one of: label, bar, percent");
         Live::bar(10)->columns('label', 'bar', 'percnt');
     }
@@ -44,16 +56,16 @@ final class LiveConfigurationTest extends TestCase
 
     public function testUnknownUnitThrowsAndListsValidOnes(): void
     {
-        $this->expectException(\InvalidArgumentException::class);
+        $this->expectException(InvalidArgumentException::class);
         $this->expectExceptionMessage("Unknown unit 'byte', expected one of: it, bytes");
         Live::bar(10)->unit('byte');
     }
 
-    /** @return array<string, array{\Closure(Live): mixed}> */
+    /** @return array<string, array{Closure(Live): mixed}> */
     public static function setupCalls(): array
     {
         return [
-            'to' => [static fn (Live $l) => $l->to(STDERR)],
+            'to' => [static fn (Live $l) => $l->to(\STDERR)],
             'columns' => [static fn (Live $l) => $l->columns('label')],
             'theme' => [static fn (Live $l) => $l->theme(new Theme())],
             'fps' => [static fn (Live $l) => $l->fps(5)],
@@ -72,14 +84,14 @@ final class LiveConfigurationTest extends TestCase
         ];
     }
 
-    /** @param \Closure(Live): mixed $call */
+    /** @param Closure(Live): mixed $call */
     #[DataProvider('setupCalls')]
-    public function testSetupAfterStartThrows(\Closure $call): void
+    public function testSetupAfterStartThrows(Closure $call): void
     {
         [$stream] = $this->memStream();
         $live = $this->bar(10.0, 'x', 60, new Clock(), $stream)->start();
 
-        $this->expectException(\LogicException::class);
+        $this->expectException(LogicException::class);
         $this->expectExceptionMessage('must be called before the live line starts');
         try {
             $call($live);
@@ -105,7 +117,7 @@ final class LiveConfigurationTest extends TestCase
         $live = $this->bar(10.0, 'x', 60, new Clock(), $stream);
         $live->advance();
 
-        $this->expectException(\LogicException::class);
+        $this->expectException(LogicException::class);
         try {
             $live->fps(5);
         } finally {

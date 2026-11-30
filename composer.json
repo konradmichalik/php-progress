@@ -8,10 +8,11 @@
         { "name": "Konrad Michalik" }
     ],
     "require": {
-        "php": "^8.1",
+        "php": "~8.3.0 || ~8.4.0 || ~8.5.0 || ~8.6.0",
         "ext-mbstring": "*"
     },
     "require-dev": {
+        "konradmichalik/php-cs-fixer-preset": "^0.4.0",
         "phpstan/phpstan": "^2.2",
         "phpunit/phpunit": "^10.5"
     },
@@ -31,7 +32,10 @@
             "phpunit -d pcov.enabled=0 --coverage-text"
         ],
         "analyse": "phpstan analyse",
+        "fix:php": "php-cs-fixer fix",
+        "lint:php": "php-cs-fixer fix --dry-run --diff",
         "check": [
+            "@lint:php",
             "@analyse",
             "@test"
         ]

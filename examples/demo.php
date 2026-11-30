@@ -2,11 +2,20 @@
 
 declare(strict_types=1);
 
+/*
+ * This file is part of the "php-progress" Composer package.
+ *
+ * (c) Konrad Michalik
+ *
+ * For the full copyright and license information, please view the LICENSE
+ * file that was distributed with this source code.
+ */
+
 // Run: php examples/demo.php   (best in a real terminal; degrades gracefully in CI/pipes)
 
 spl_autoload_register(static function (string $class): void {
     if (str_starts_with($class, 'KonradMichalik\\PhpProgress\\')) {
-        $path = __DIR__ . '/../src/' . str_replace('\\', '/', substr($class, \strlen('KonradMichalik\\PhpProgress\\'))) . '.php';
+        $path = __DIR__.'/../src/'.str_replace('\\', '/', substr($class, strlen('KonradMichalik\\PhpProgress\\'))).'.php';
         if (is_file($path)) {
             require $path;
         }
@@ -19,17 +28,17 @@ use KonradMichalik\PhpProgress\Progress;
 $bar = Progress::bar(total: 240, label: 'Content Migration')->start();
 foreach (range(1, 240) as $i) {
     usleep(12000);
-    if ($i === 40) {
+    if (40 === $i) {
         $bar->set('table', 'tt_content');
     }
-    if ($i === 120) {
+    if (120 === $i) {
         $bar->set('table', 'tx_site_domain_model_item');
         $bar->set('mode', 'IRRE', sticky: true);
     }
-    if ($i === 200) {
+    if (200 === $i) {
         $bar->clear('table');
     }
-    if ($i === 150) {
+    if (150 === $i) {
         $bar->println('note: 3 orphaned child records skipped');
     }
     $bar->advance();
@@ -67,7 +76,8 @@ $comet->succeed('Caches hot');
 // 2d) Your own procedural spinner: a phase-driven closure
 $loader = Progress::spinner('Loading')->spinnerFn(static function (float $phase, $frame): string {
     $n = (int) round($phase * 3) % 4;
-    return str_repeat('=', $n) . '>' . str_repeat(' ', 3 - $n);
+
+    return str_repeat('=', $n).'>'.str_repeat(' ', 3 - $n);
 }, periodMs: 500);
 usleep(1500000);
 $loader->succeed('Loaded');
@@ -75,7 +85,7 @@ $loader->succeed('Loaded');
 // 3) Unknown total: pulse + throughput
 $stream = Progress::bar(null, 'Streaming rows')->unit('bytes')->start();
 $sent = 0;
-for ($i = 0; $i < 60; $i++) {
+for ($i = 0; $i < 60; ++$i) {
     usleep(25000);
     $sent += random_int(20_000, 90_000);
     $stream->progress($sent);

@@ -2,15 +2,26 @@
 
 declare(strict_types=1);
 
+/*
+ * This file is part of the "php-progress" Composer package.
+ *
+ * (c) Konrad Michalik
+ *
+ * For the full copyright and license information, please view the LICENSE
+ * file that was distributed with this source code.
+ */
+
 namespace KonradMichalik\PhpProgress\Render;
 
-use KonradMichalik\PhpProgress\Frame;
-use KonradMichalik\PhpProgress\Status;
+use Closure;
+use KonradMichalik\PhpProgress\{Frame, Status, Task};
 use KonradMichalik\PhpProgress\Style\Theme;
 use KonradMichalik\PhpProgress\Support\Text;
-use KonradMichalik\PhpProgress\Task;
-use KonradMichalik\PhpProgress\Terminal\Ansi;
-use KonradMichalik\PhpProgress\Terminal\Capabilities;
+use KonradMichalik\PhpProgress\Terminal\{Ansi, Capabilities};
+
+use function function_exists;
+use function is_resource;
+use function sprintf;
 
 /**
  * The single writer. TTY: throttled repaint-in-place + OSC 9;4 taskbar progress.
@@ -18,24 +29,24 @@ use KonradMichalik\PhpProgress\Terminal\Capabilities;
  */
 final class Renderer
 {
-    private float $lastRenderMs = -INF;
-    private float $lastLogMs = -INF;
+    private float $lastRenderMs = -\INF;
+    private float $lastLogMs = -\INF;
     private int $lastLogDecile = -1;
     private bool $active = false;
     private int $width;
-    private float $lastWidthCheckMs = -INF;
+    private float $lastWidthCheckMs = -\INF;
     private int $lastLineWidth = 0;
     private string $lastOsc = '';
 
-    /** @var \Closure(): float */
-    private \Closure $clock;
+    /** @var Closure(): float */
+    private Closure $clock;
 
     private static bool $shutdownRegistered = false;
     /** @var array<int, array{resource, string}> stream and the sequence that restores it */
     private static array $cursorStreams = [];
 
     /**
-     * @param resource $stream
+     * @param resource                 $stream
      * @param (callable(): float)|null $clock
      */
     public function __construct(
@@ -49,8 +60,8 @@ final class Renderer
         private readonly bool $taskbar = true,
     ) {
         $this->width = $caps->width;
-        $this->clock = $clock !== null
-            ? \Closure::fromCallable($clock)
+        $this->clock = null !== $clock
+            ? Closure::fromCallable($clock)
             : static fn (): float => microtime(true) * 1000.0;
     }
 
@@ -72,67 +83,6 @@ final class Renderer
             if ($this->handleSignals) {
                 self::installSignalHandlers();
             }
-        }
-    }
-
-    /** Restore cursor + clear taskbar progress for every live stream. Idempotent. */
-    private static function restoreTerminal(): void
-    {
-        foreach (self::$cursorStreams as [$stream, $sequence]) {
-            if (\is_resource($stream)) {
-                @fwrite($stream, $sequence);
-            }
-        }
-        self::$cursorStreams = [];
-    }
-
-    private function resetSequence(): string
-    {
-        return ($this->taskbar ? Ansi::osc94(0) : '') . Ansi::SHOW_CURSOR;
-    }
-
-    /**
-     * A default SIGINT (Ctrl+C) terminates the process without running shutdown
-     * functions, so the hidden cursor would leak. With ext-pcntl we catch
-     * SIGINT/SIGTERM, restore the terminal, then re-raise with the default
-     * disposition to preserve the 128+signo exit code. Signals that PHP code already
-     * handles or ignores are left untouched.
-     */
-    private static function installSignalHandlers(): void
-    {
-        if (!\function_exists('pcntl_signal') || !\function_exists('pcntl_async_signals')) {
-            return;
-        }
-
-        foreach ([SIGINT, SIGTERM] as $signo) {
-            // Only claim signals nobody handled from PHP yet. PHP cannot see a
-            // disposition inherited from the parent (e.g. nohup), it reads as SIG_DFL.
-            if (pcntl_signal_get_handler($signo) === SIG_DFL) {
-                pcntl_async_signals(true);
-                pcntl_signal($signo, self::handleSignal(...));
-            }
-        }
-    }
-
-    /**
-     * Restore the terminal, then re-raise the signal with its default
-     * disposition so the process still exits with the conventional 128+signo
-     * code.
-     *
-     * @codeCoverageIgnore This cannot run in-process -- it re-raises the signal,
-     * which would terminate the test runner. It is validated end-to-end by
-     * SignalTest, which drives it in a real child process.
-     */
-    private static function handleSignal(int $signo): void
-    {
-        self::restoreTerminal();
-        if (\function_exists('pcntl_signal')) {
-            pcntl_signal($signo, SIG_DFL);
-        }
-        if (\function_exists('posix_kill') && \function_exists('posix_getpid')) {
-            posix_kill(posix_getpid(), $signo);
-        } else {
-            exit(128 + $signo);
         }
     }
 
@@ -159,35 +109,18 @@ final class Renderer
         $this->paintLine($line, $task);
     }
 
-    /**
-     * Repaint in place without a blank intermediate state: return to column 0,
-     * overwrite the line, then erase only the leftover tail if the new line is
-     * shorter than the previous one. This avoids the erase-then-write flicker
-     * visible on slow terminals / SSH at higher refresh rates.
-     */
-    private function paintLine(string $line, Task $task): void
-    {
-        $visible = Text::width(Text::stripAnsi($line));
-        $out = Ansi::CR . $line;
-        if ($visible < $this->lastLineWidth) {
-            $out .= Ansi::ERASE_TO_END;
-        }
-        $this->lastLineWidth = $visible;
-        $this->write($out . $this->osc($task));
-    }
-
     /** Print a normal log line above the live line, then let the next draw repaint. */
     public function println(string $message, Task $task, Layout $layout): void
     {
         $message = Text::sanitize($message);
         if ($this->caps->tty && $this->active) {
-            $this->write(Ansi::ERASE_LINE . $message . "\n");
+            $this->write(Ansi::ERASE_LINE.$message."\n");
             $this->lastLineWidth = 0;
             $this->draw($task, $layout, force: true);
 
             return;
         }
-        $this->write($message . "\n");
+        $this->write($message."\n");
     }
 
     public function finish(Task $task, Layout $layout, bool $transient): void
@@ -212,9 +145,87 @@ final class Renderer
         $this->active = false;
     }
 
+    /** Restore cursor + clear taskbar progress for every live stream. Idempotent. */
+    private static function restoreTerminal(): void
+    {
+        foreach (self::$cursorStreams as [$stream, $sequence]) {
+            if (is_resource($stream)) {
+                @fwrite($stream, $sequence);
+            }
+        }
+        self::$cursorStreams = [];
+    }
+
+    private function resetSequence(): string
+    {
+        return ($this->taskbar ? Ansi::osc94(0) : '').Ansi::SHOW_CURSOR;
+    }
+
+    /**
+     * A default SIGINT (Ctrl+C) terminates the process without running shutdown
+     * functions, so the hidden cursor would leak. With ext-pcntl we catch
+     * SIGINT/SIGTERM, restore the terminal, then re-raise with the default
+     * disposition to preserve the 128+signo exit code. Signals that PHP code already
+     * handles or ignores are left untouched.
+     */
+    private static function installSignalHandlers(): void
+    {
+        if (!function_exists('pcntl_signal') || !function_exists('pcntl_async_signals')) {
+            return;
+        }
+
+        foreach ([\SIGINT, \SIGTERM] as $signo) {
+            // Only claim signals nobody handled from PHP yet. PHP cannot see a
+            // disposition inherited from the parent (e.g. nohup), it reads as SIG_DFL.
+            if (\SIG_DFL === pcntl_signal_get_handler($signo)) {
+                pcntl_async_signals(true);
+                pcntl_signal($signo, self::handleSignal(...));
+            }
+        }
+    }
+
+    /**
+     * Restore the terminal, then re-raise the signal with its default
+     * disposition so the process still exits with the conventional 128+signo
+     * code.
+     *
+     * @codeCoverageIgnore This cannot run in-process -- it re-raises the signal,
+     * which would terminate the test runner. It is validated end-to-end by
+     * SignalTest, which drives it in a real child process.
+     */
+    private static function handleSignal(int $signo): void
+    {
+        self::restoreTerminal();
+        if (function_exists('pcntl_signal')) {
+            pcntl_signal($signo, \SIG_DFL);
+        }
+        if (function_exists('posix_kill') && function_exists('posix_getpid')) {
+            posix_kill(posix_getpid(), $signo);
+        } else {
+            exit(128 + $signo);
+        }
+    }
+
+    /**
+     * Repaint in place without a blank intermediate state: return to column 0,
+     * overwrite the line, then erase only the leftover tail if the new line is
+     * shorter than the previous one. This avoids the erase-then-write flicker
+     * visible on slow terminals / SSH at higher refresh rates.
+     */
+    private function paintLine(string $line, Task $task): void
+    {
+        $visible = Text::width(Text::stripAnsi($line));
+        $out = Ansi::CR.$line;
+        if ($visible < $this->lastLineWidth) {
+            $out .= Ansi::ERASE_TO_END;
+        }
+        $this->lastLineWidth = $visible;
+        $this->write($out.$this->osc($task));
+    }
+
     private function write(string $data): void
     {
-        if (\is_resource($this->stream)) {
+        if (is_resource($this->stream)) {
             @fwrite($this->stream, $data);
         }
     }
@@ -237,7 +248,7 @@ final class Renderer
             return '';
         }
         $frac = $task->fraction();
-        $sequence = $frac === null
+        $sequence = null === $frac
             ? Ansi::osc94(3)
             : Ansi::osc94(1, (int) floor($frac * 100));
         if ($sequence === $this->lastOsc) {
@@ -251,9 +262,9 @@ final class Renderer
     private function logPlain(Task $task, float $now, bool $force): void
     {
         $frac = $task->fraction();
-        $decile = $frac !== null ? (int) floor($frac * 10) : -1;
+        $decile = null !== $frac ? (int) floor($frac * 10) : -1;
         $due = ($now - $this->lastLogMs) >= 2000.0
-            || ($decile !== -1 && $decile !== $this->lastLogDecile);
+            || (-1 !== $decile && $decile !== $this->lastLogDecile);
         if (!$force && !$due) {
             return;
         }
@@ -272,16 +283,16 @@ final class Renderer
         if (($task->finalText ?? $task->label) !== '') {
             $parts[] = $task->finalText ?? $task->label;
         }
-        if ($frac !== null) {
+        if (null !== $frac) {
             $parts[] = sprintf('%d%%', (int) floor($frac * 100));
             $parts[] = sprintf('(%d/%d)', (int) $task->completed, (int) $task->total);
         }
         foreach ($task->fields() as $k => $v) {
-            $parts[] = $k . '=' . $v;
+            $parts[] = $k.'='.$v;
         }
         if ($task->startedAtMs > 0) {
-            $parts[] = 'elapsed ' . Text::duration($task->elapsedSeconds($now));
+            $parts[] = 'elapsed '.Text::duration($task->elapsedSeconds($now));
         }
-        $this->write(implode(' ', $parts) . "\n");
+        $this->write(implode(' ', $parts)."\n");
     }
 }

@@ -2,11 +2,20 @@
 
 declare(strict_types=1);
 
+/*
+ * This file is part of the "php-progress" Composer package.
+ *
+ * (c) Konrad Michalik
+ *
+ * For the full copyright and license information, please view the LICENSE
+ * file that was distributed with this source code.
+ */
+
 namespace KonradMichalik\PhpProgress\Tests\Style;
 
+use Closure;
 use KonradMichalik\PhpProgress\Frame;
-use KonradMichalik\PhpProgress\Style\Spinners;
-use KonradMichalik\PhpProgress\Style\Theme;
+use KonradMichalik\PhpProgress\Style\{Spinners, Theme};
 use KonradMichalik\PhpProgress\Support\Text;
 use KonradMichalik\PhpProgress\Terminal\Capabilities;
 use PHPUnit\Framework\TestCase;
@@ -113,7 +122,7 @@ final class SpinnersTest extends TestCase
         return new Frame(0.0, 72, new Capabilities(true, 72, $colors, true), new Theme());
     }
 
-    /** @return array{fn: \Closure(float, Frame): string, period: int} */
+    /** @return array{fn: Closure(float, Frame): string, period: int} */
     private function procedural(string $name, ?string $colorHex = null): array
     {
         return Spinners::procedural($name, $colorHex) ?? self::fail("no procedural spinner '{$name}'");
