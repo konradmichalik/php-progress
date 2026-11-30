@@ -53,8 +53,8 @@ final class FieldsSegment implements Segment
 
         foreach ([$sticky, $extra] as $group) {
             foreach ($group as $key => $value) {
-                $key = Text::sanitize((string) $key);
-                $value = Text::truncateMiddle(Text::sanitize($value), self::VALUE_MAX);
+                $key = (string) $key;
+                $value = Text::truncateMiddle($value, self::VALUE_MAX);
                 $pairW = Text::width($key) + 1 + Text::width($value);
                 $need = ($plainParts === [] ? 0 : $sepW) + $pairW;
 

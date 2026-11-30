@@ -4,7 +4,14 @@ declare(strict_types=1);
 
 namespace KonradMichalik\PhpProgress;
 
-/** Pure progress state. Knows nothing about rendering. */
+use KonradMichalik\PhpProgress\Support\Text;
+
+/**
+ * Pure progress state. Knows nothing about rendering.
+ *
+ * Display text is sanitized where it enters (the constructor label, set(), and
+ * Live for text and final text). Writing $label or $finalText directly bypasses that.
+ */
 final class Task
 {
     public float $completed = 0.0;
@@ -23,6 +30,7 @@ final class Task
         public string $label = '',
         public string $unit = 'it',   // 'it' | 'bytes'
     ) {
+        $this->label = Text::sanitize($label);
         $this->rate = new RateEstimator();
     }
 
@@ -48,12 +56,13 @@ final class Task
 
     public function set(string $key, ?string $value, bool $sticky = false): void
     {
+        $key = Text::sanitize($key);
         if ($value === null) {
             unset($this->fields[$key], $this->sticky[$key]);
 
             return;
         }
-        $this->fields[$key] = $value;
+        $this->fields[$key] = Text::sanitize($value);
         if ($sticky) {
             $this->sticky[$key] = true;
         }

@@ -270,14 +270,14 @@ final class Renderer
             };
         }
         if (($task->finalText ?? $task->label) !== '') {
-            $parts[] = Text::sanitize($task->finalText ?? $task->label);
+            $parts[] = $task->finalText ?? $task->label;
         }
         if ($frac !== null) {
             $parts[] = sprintf('%d%%', (int) floor($frac * 100));
             $parts[] = sprintf('(%d/%d)', (int) $task->completed, (int) $task->total);
         }
         foreach ($task->fields() as $k => $v) {
-            $parts[] = Text::sanitize((string) $k) . '=' . Text::sanitize($v);
+            $parts[] = $k . '=' . $v;
         }
         if ($task->startedAtMs > 0) {
             $parts[] = 'elapsed ' . Text::duration($task->elapsedSeconds($now));
