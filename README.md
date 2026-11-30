@@ -1,6 +1,6 @@
 <div align="center">
 
-![icon](icon.png)
+![icon](https://raw.githubusercontent.com/konradmichalik/php-progress/main/icon.png)
 
 # php-progress
 
@@ -21,7 +21,7 @@ no runtime dependencies beyond `ext-mbstring`.
 
 <div align="center">
 
-![php-progress screencast](docs/screencast.gif)
+![php-progress screencast](https://raw.githubusercontent.com/konradmichalik/php-progress/main/docs/screencast.gif)
 
 </div>
 
