@@ -20,14 +20,14 @@ use function strlen;
 
 final class Ansi
 {
-    public const RESET = "\e[0m";
-    public const BOLD = "\e[1m";
-    public const DIM = "\e[2m";
-    public const HIDE_CURSOR = "\e[?25l";
-    public const SHOW_CURSOR = "\e[?25h";
-    public const ERASE_LINE = "\r\e[2K";
-    public const CR = "\r";
-    public const ERASE_TO_END = "\e[0K";
+    public const string RESET = "\e[0m";
+    public const string BOLD = "\e[1m";
+    public const string DIM = "\e[2m";
+    public const string HIDE_CURSOR = "\e[?25l";
+    public const string SHOW_CURSOR = "\e[?25h";
+    public const string ERASE_LINE = "\r\e[2K";
+    public const string CR = "\r";
+    public const string ERASE_TO_END = "\e[0K";
 
     /**
      * Validate a `#rrggbb` or `#rgb` colour and return it as `#rrggbb`.

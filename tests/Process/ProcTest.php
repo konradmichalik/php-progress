@@ -33,7 +33,7 @@ final class ProcTest extends TestCase
         [$stream, $read] = $this->memStream();
         $live = $this->barLive($stream);
         $code = Progress::process(['bash', '-c', 'for i in 10 35 60 85 100; do echo "$i% done"; sleep 0.02; done'])
-            ->parse(static fn (string $l) => preg_match('/^(\d+)%/', $l, $m) ? (float) $m[1] : null)
+            ->parse(static fn (string $l): ?float => preg_match('/^(\d+)%/', $l, $m) ? (float) $m[1] : null)
             ->live($live)
             ->run();
         self::assertSame(0, $code);
@@ -55,7 +55,7 @@ final class ProcTest extends TestCase
         [$stream, $read] = $this->memStream();
         $live = $this->barLive($stream);
         $code = Progress::process('echo 77%')
-            ->parse(static fn (string $l) => preg_match('/(\d+)%/', $l, $m) ? (float) $m[1] : null)
+            ->parse(static fn (string $l): ?float => preg_match('/(\d+)%/', $l, $m) ? (float) $m[1] : null)
             ->live($live)
             ->run();
         self::assertSame(0, $code);
@@ -68,7 +68,7 @@ final class ProcTest extends TestCase
         $live = $this->barLive($stream);
         $code = Progress::process(['bash', '-c', 'echo 30% >&2; sleep 0.02'])
             ->from('stderr')
-            ->parse(static fn (string $l) => preg_match('/(\d+)%/', $l, $m) ? (float) $m[1] : null)
+            ->parse(static fn (string $l): ?float => preg_match('/(\d+)%/', $l, $m) ? (float) $m[1] : null)
             ->live($live)
             ->run();
         self::assertSame(0, $code);
@@ -117,7 +117,7 @@ final class ProcTest extends TestCase
     /** @return array<string, array{Closure(Proc): Proc}> */
     public static function throwingCallbacks(): array
     {
-        $boom = static fn () => throw new RuntimeException('boom');
+        $boom = static fn (): never => throw new RuntimeException('boom');
 
         return [
             'parse' => [static fn (Proc $p): Proc => $p->parse($boom)],
@@ -153,7 +153,7 @@ final class ProcTest extends TestCase
 
     public function testDefaultLiveBarWhenParserSet(): void
     {
-        $proc = Progress::process(['true'])->parse(static fn () => null);
+        $proc = Progress::process(['true'])->parse(static fn (): ?float => null);
         $method = new ReflectionMethod(Proc::class, 'defaultLive');
         self::assertInstanceOf(Live::class, $method->invoke($proc));
     }

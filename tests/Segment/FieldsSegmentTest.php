@@ -31,12 +31,12 @@ final class FieldsSegmentTest extends TestCase
 
     public function testNullWithoutFields(): void
     {
-        self::assertNull((new FieldsSegment())->render(new Task(null), $this->frame(), 0));
+        self::assertNull((new FieldsSegment())->render(new Task(), $this->frame(), 0));
     }
 
     public function testStickyAndExtraBothRenderWithinBudget(): void
     {
-        $task = new Task(null);
+        $task = new Task();
         $task->set('host', 'db01', sticky: true);
         $task->set('file', 'intro.mp4');
         $chunk = (new FieldsSegment())->render($task, $this->frame(width: 200, colors: 'truecolor'), 0);
@@ -48,7 +48,7 @@ final class FieldsSegmentTest extends TestCase
 
     public function testDegradeLevelKeepsOnlySticky(): void
     {
-        $task = new Task(null);
+        $task = new Task();
         $task->set('host', 'db01', sticky: true);
         $task->set('file', 'intro.mp4');
         $chunk = (new FieldsSegment())->render($task, $this->frame(width: 200), 1);
@@ -59,7 +59,7 @@ final class FieldsSegmentTest extends TestCase
 
     public function testPlainWhenNotColored(): void
     {
-        $task = new Task(null);
+        $task = new Task();
         $task->set('host', 'db01');
         $chunk = (new FieldsSegment())->render($task, $this->frame(width: 200, colors: 'none'), 0);
         self::assertNotNull($chunk);
@@ -68,7 +68,7 @@ final class FieldsSegmentTest extends TestCase
 
     public function testLoneOverLongValueIsSqueezed(): void
     {
-        $task = new Task(null);
+        $task = new Task();
         $task->set('k', str_repeat('x', 40)); // > VALUE_MAX, and > cap at narrow width
         $chunk = (new FieldsSegment())->render($task, $this->frame(width: 48), 0); // cap = 16
         self::assertNotNull($chunk);
@@ -78,14 +78,14 @@ final class FieldsSegmentTest extends TestCase
 
     public function testLoneOverLongKeyLeavesNoRoom(): void
     {
-        $task = new Task(null);
+        $task = new Task();
         $task->set(str_repeat('k', 14), 'value'); // room = 16 - 14 - 1 = 1 < 4
         self::assertNull((new FieldsSegment())->render($task, $this->frame(width: 48), 0));
     }
 
     public function testSecondPairWaitsWhenItDoesNotFit(): void
     {
-        $task = new Task(null);
+        $task = new Task();
         $task->set('a', 'bb');                       // fits
         $task->set('c', str_repeat('d', 15));        // pushes over cap 16
         $chunk = (new FieldsSegment())->render($task, $this->frame(width: 48), 0);

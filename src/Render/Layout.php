@@ -25,9 +25,9 @@ use function count;
  *  3. under pressure: degrade (label shrinks, fields -> sticky-only),
  *     then drop lowest-priority segments; essentials (>= 95) never drop.
  */
-final class Layout
+final readonly class Layout
 {
-    private const SEP = '  ';
+    private const string SEP = '  ';
 
     /**
      * Width the flex bar should reach before we stop sacrificing other columns.
@@ -36,13 +36,13 @@ final class Layout
      * degrade/drop those first, and only let the bar dip below comfort once
      * nothing droppable remains (tighten() returns false).
      */
-    private const FLEX_COMFORT = 12;
+    private const int FLEX_COMFORT = 12;
 
     /** @param list<Segment> $segments */
     public function __construct(
-        private readonly array $segments,
-        private readonly int $flexMax = 40,
-        private readonly bool $expand = false,
+        private array $segments,
+        private int $flexMax = 40,
+        private bool $expand = false,
     ) {}
 
     public function compose(Task $task, Frame $frame): string
@@ -76,15 +76,15 @@ final class Layout
                 $fixedW += $chunk->width();
             }
 
-            $parts = count($chunks) + (null !== $flex ? 1 : 0);
+            $parts = count($chunks) + ($flex instanceof FlexSegment ? 1 : 0);
             $gaps = max(0, $parts - 1);
             $flexAvail = $frame->width - $fixedW - $gaps * $sepW;
 
             // Aim for a comfortable bar (capped by flexMax, so an explicit small
             // barWidth() stays small); tighten() falls back to minWidth once
             // there is nothing left to sacrifice.
-            $comfort = null !== $flex ? min($this->flexMax, self::FLEX_COMFORT) : 0;
-            $fits = null !== $flex ? $flexAvail >= $comfort : $flexAvail >= 0;
+            $comfort = $flex instanceof FlexSegment ? min($this->flexMax, self::FLEX_COMFORT) : 0;
+            $fits = $flex instanceof FlexSegment ? $flexAvail >= $comfort : $flexAvail >= 0;
             if ($fits) {
                 break;
             }

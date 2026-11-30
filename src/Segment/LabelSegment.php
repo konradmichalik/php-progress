@@ -22,7 +22,7 @@ use function count;
 
 final class LabelSegment implements Segment
 {
-    private const CAPS = [30, 16, 10];
+    private const array CAPS = [30, 16, 10];
 
     public function key(): string
     {

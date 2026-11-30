@@ -29,18 +29,18 @@ use function count;
  *     wall clock over a period. The string may carry ANSI; width is derived
  *     from its plain form so the layout stays exact.
  */
-final class SpinnerSegment implements Segment
+final readonly class SpinnerSegment implements Segment
 {
     /**
      * @param list<string>                         $frames
      * @param (Closure(float, Frame): string)|null $proc
      */
     public function __construct(
-        private readonly array $frames,
-        private readonly int $intervalMs,
-        private readonly ?string $color = null,
-        private readonly ?Closure $proc = null,
-        private readonly int $periodMs = 1000,
+        private array $frames,
+        private int $intervalMs,
+        private ?string $color = null,
+        private ?Closure $proc = null,
+        private int $periodMs = 1000,
     ) {}
 
     public function key(): string
@@ -77,7 +77,7 @@ final class SpinnerSegment implements Segment
             return new Chunk($icon, $styled);
         }
 
-        if (null !== $this->proc) {
+        if ($this->proc instanceof Closure) {
             $phase = $this->periodMs > 0
                 ? fmod($frame->nowMs, (float) $this->periodMs) / $this->periodMs
                 : 0.0;

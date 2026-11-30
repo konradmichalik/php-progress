@@ -17,13 +17,13 @@ use KonradMichalik\PhpProgress\Style\Theme;
 use KonradMichalik\PhpProgress\Terminal\Capabilities;
 
 /** Per-render context: wall clock drives all animation, never the progress value. */
-final class Frame
+final readonly class Frame
 {
     public function __construct(
-        public readonly float $nowMs,
-        public readonly int $width,
-        public readonly Capabilities $caps,
-        public readonly Theme $theme,
+        public float $nowMs,
+        public int $width,
+        public Capabilities $caps,
+        public Theme $theme,
     ) {}
 
     public function colored(): bool

@@ -20,7 +20,7 @@ final class TaskTest extends TestCase
 {
     public function testFractionNullWithoutTotal(): void
     {
-        self::assertNull((new Task(null))->fraction());
+        self::assertNull((new Task())->fraction());
     }
 
     public function testFractionNullWhenTotalNonPositive(): void
@@ -46,7 +46,7 @@ final class TaskTest extends TestCase
 
     public function testAdvanceAccumulates(): void
     {
-        $task = new Task(null);
+        $task = new Task();
         $task->advance(3.0, 0.0);
         $task->advance(2.0, 10.0);
         self::assertSame(5.0, $task->completed);
@@ -54,7 +54,7 @@ final class TaskTest extends TestCase
 
     public function testAdvanceWithoutTotalIsUnbounded(): void
     {
-        $task = new Task(null);
+        $task = new Task();
         $task->setProgress(1e6, 0.0);
         self::assertSame(1e6, $task->completed);
     }

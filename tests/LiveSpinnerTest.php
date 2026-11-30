@@ -38,12 +38,12 @@ final class LiveSpinnerTest extends TestCase
         $sp->succeed('Connected');
 
         $frames = $this->frames($read());
-        $glyphs = array_unique(array_map(static fn ($f) => mb_substr($f, 0, 1), array_slice($frames, 0, 12)));
+        $glyphs = array_unique(array_map(static fn (string $f): string => mb_substr($f, 0, 1), array_slice($frames, 0, 12)));
         self::assertGreaterThan(3, count($glyphs), 'glyph advances with wall clock');
         $final = (string) end($frames);
         self::assertStringContainsString('✔', $final);
         self::assertStringContainsString('Connected', $final);
-        self::assertNotSame([], array_filter($frames, static fn ($f) => str_contains($f, 'example.org')));
+        self::assertNotSame([], array_filter($frames, static fn (string $f): bool => str_contains($f, 'example.org')));
     }
 
     public function testStarTwinkle(): void

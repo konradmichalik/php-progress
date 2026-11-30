@@ -39,7 +39,7 @@ final class Renderer
     private string $lastOsc = '';
 
     /** @var Closure(): float */
-    private Closure $clock;
+    private readonly Closure $clock;
 
     private static bool $shutdownRegistered = false;
     /** @var array<int, array{resource, string}> stream and the sequence that restores it */
@@ -53,7 +53,7 @@ final class Renderer
         private $stream,
         private readonly Capabilities $caps,
         private readonly Theme $theme,
-        private float $fps = 12.0,
+        private readonly float $fps = 12.0,
         ?callable $clock = null,
         private readonly bool $refreshWidth = false,
         private readonly bool $handleSignals = true,

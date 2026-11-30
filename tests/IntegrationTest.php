@@ -109,7 +109,7 @@ final class IntegrationTest extends TestCase
     {
         [$stream, $read] = $this->memStream();
         $result = Live::spinner('Wrapped')->to($stream)->caps($this->tty(60))->handleSignals(false)
-            ->run(static fn () => 42);
+            ->run(static fn (): int => 42);
         self::assertSame(42, $result);
         self::assertStringContainsString('✔', Text::stripAnsi($read()));
     }
@@ -119,7 +119,7 @@ final class IntegrationTest extends TestCase
         [$stream, $read] = $this->memStream();
         try {
             Live::spinner('Doomed')->to($stream)->caps($this->tty(60))->handleSignals(false)
-                ->run(static fn () => throw new RuntimeException('x'));
+                ->run(static fn (): never => throw new RuntimeException('x'));
             self::fail('expected exception');
         } catch (RuntimeException) {
         }
@@ -130,7 +130,7 @@ final class IntegrationTest extends TestCase
     {
         [$stream, $read] = $this->memStream();
         $result = Live::spinner('Self')->to($stream)->caps($this->tty(60))->handleSignals(false)
-            ->run(static function (Live $live) {
+            ->run(static function (Live $live): int {
                 $live->succeed('done early');
 
                 return 7;

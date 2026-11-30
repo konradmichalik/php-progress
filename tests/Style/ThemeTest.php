@@ -20,7 +20,7 @@ use PHPUnit\Framework\TestCase;
 
 final class ThemeTest extends TestCase
 {
-    private const COLOUR_FIELDS = ['gradientFrom', 'gradientTo', 'accent', 'good', 'bad', 'warn', 'muted'];
+    private const array COLOUR_FIELDS = ['gradientFrom', 'gradientTo', 'accent', 'good', 'bad', 'warn', 'muted'];
 
     public function testDefaultsAreUnicode(): void
     {
