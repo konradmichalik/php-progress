@@ -5,3 +5,4 @@
 /phpstan.phar
 /.php-cs-fixer.cache
 .DS_Store
+/.build/
