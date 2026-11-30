@@ -29,7 +29,7 @@ final class PercentSegmentTest extends TestCase
 
     public function testNullWithoutTotal(): void
     {
-        self::assertNull((new PercentSegment())->render(new Task(null), $this->frame(), 0));
+        self::assertNull((new PercentSegment())->render(new Task(), $this->frame(), 0));
     }
 
     public function testFixedFourCharWidth(): void

@@ -37,15 +37,12 @@ use function sprintf;
  */
 final class Live
 {
-    private const COLUMNS = ['label', 'bar', 'percent', 'count', 'fields', 'rate', 'eta', 'elapsed', 'spinner'];
-    private const UNITS = ['it', 'bytes'];
+    private const array COLUMNS = ['label', 'bar', 'percent', 'count', 'fields', 'rate', 'eta', 'elapsed', 'spinner'];
+    private const array UNITS = ['it', 'bytes'];
 
-    private Task $task;
+    private readonly Task $task;
     private ?Renderer $renderer = null;
     private ?Layout $layout = null;
-
-    /** @var list<string|Segment> */
-    private array $columns;
     /** @var resource */
     private $stream;
     private ?Capabilities $caps = null;
@@ -67,10 +64,9 @@ final class Live
     private $clock;
 
     /** @param list<string|Segment> $columns */
-    private function __construct(?float $total, string $label, array $columns)
+    private function __construct(?float $total, string $label, private array $columns)
     {
         $this->task = new Task($total, $label);
-        $this->columns = $columns;
         $stream = defined('STDERR') ? \STDERR : fopen('php://stderr', 'w');
         $this->stream = is_resource($stream) ? $stream : throw new RuntimeException('php-progress: unable to open STDERR');
     }
@@ -78,7 +74,7 @@ final class Live
     /** Safety net: a forgotten finish() must never leave a hidden cursor behind. */
     public function __destruct()
     {
-        if (null !== $this->renderer && !$this->task->status->finished()) {
+        if ($this->renderer instanceof Renderer && !$this->task->status->finished()) {
             $this->stop();
         }
     }
@@ -271,14 +267,14 @@ final class Live
 
     public function start(): self
     {
-        if (null !== $this->renderer) {
+        if ($this->renderer instanceof Renderer) {
             return $this;
         }
-        $refreshWidth = null === $this->caps;
+        $refreshWidth = !$this->caps instanceof Capabilities;
         $caps = $this->caps ?? Capabilities::detect($this->stream);
         $theme = $this->theme ?? ($caps->unicode ? new Theme() : Theme::ascii());
         $this->renderer = new Renderer($this->stream, $caps, $theme, $this->fps, $this->clock, $refreshWidth, $this->handleSignals, $this->taskbar);
-        $this->layout = new Layout($this->buildSegments($caps, $theme), $this->barWidth, $this->expand);
+        $this->layout = new Layout($this->buildSegments($caps), $this->barWidth, $this->expand);
 
         $this->task->status = Status::Running;
         $this->task->startedAtMs = $this->renderer->nowMs();
@@ -350,7 +346,7 @@ final class Live
     public function println(string $message): self
     {
         $this->ensureStarted();
-        if (null !== $this->renderer && null !== $this->layout) {
+        if ($this->renderer instanceof Renderer && $this->layout instanceof Layout) {
             $this->renderer->println($message, $this->task, $this->layout);
         }
 
@@ -416,14 +412,14 @@ final class Live
 
     private function assertNotStarted(string $method): void
     {
-        if (null !== $this->renderer) {
+        if ($this->renderer instanceof Renderer) {
             throw new LogicException("{$method}() must be called before the live line starts");
         }
     }
 
     private function ensureStarted(): void
     {
-        if (null === $this->renderer) {
+        if (!$this->renderer instanceof Renderer) {
             $this->start();
         }
     }
@@ -435,7 +431,7 @@ final class Live
         }
         $this->task->status = $status;
         $this->task->finalText = null === $text ? null : Text::sanitize($text);
-        if (null !== $this->renderer && null !== $this->layout) {
+        if ($this->renderer instanceof Renderer && $this->layout instanceof Layout) {
             $this->renderer->finish($this->task, $this->layout, $this->transient);
         }
     }
@@ -448,13 +444,13 @@ final class Live
     /** Single guarded repaint: renderer and layout are always set as a pair in start(). */
     private function paint(bool $force = false): void
     {
-        if (null !== $this->renderer && null !== $this->layout) {
+        if ($this->renderer instanceof Renderer && $this->layout instanceof Layout) {
             $this->renderer->draw($this->task, $this->layout, $force);
         }
     }
 
     /** @return list<Segment> */
-    private function buildSegments(Capabilities $caps, Theme $theme): array
+    private function buildSegments(Capabilities $caps): array
     {
         $spinnerSegment = $this->resolveSpinner($caps);
 
@@ -488,7 +484,7 @@ final class Live
      */
     private function resolveSpinner(Capabilities $caps): SpinnerSegment
     {
-        if (null !== $this->spinnerFn) {
+        if ($this->spinnerFn instanceof Closure) {
             return new SpinnerSegment([], 100, $this->spinnerColor, $this->spinnerFn, $this->spinnerPeriodMs);
         }
         if (null !== $this->customFrames) {

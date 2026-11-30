@@ -65,22 +65,22 @@ final class LiveConfigurationTest extends TestCase
     public static function setupCalls(): array
     {
         return [
-            'to' => [static fn (Live $l) => $l->to(\STDERR)],
-            'columns' => [static fn (Live $l) => $l->columns('label')],
-            'theme' => [static fn (Live $l) => $l->theme(new Theme())],
-            'fps' => [static fn (Live $l) => $l->fps(5)],
-            'barWidth' => [static fn (Live $l) => $l->barWidth(20)],
-            'expand' => [static fn (Live $l) => $l->expand()],
-            'transient' => [static fn (Live $l) => $l->transient()],
-            'handleSignals' => [static fn (Live $l) => $l->handleSignals(false)],
-            'unit' => [static fn (Live $l) => $l->unit('bytes')],
-            'style' => [static fn (Live $l) => $l->style('star')],
-            'frames' => [static fn (Live $l) => $l->frames(['a', 'b'])],
-            'spinnerFn' => [static fn (Live $l) => $l->spinnerFn(static fn (): string => 'x')],
-            'color' => [static fn (Live $l) => $l->color('#fff')],
-            'taskbar' => [static fn (Live $l) => $l->taskbar(false)],
-            'caps' => [static fn (Live $l) => $l->caps(new Capabilities(true, 80, 'none', true))],
-            'clock' => [static fn (Live $l) => $l->clock(static fn (): float => 0.0)],
+            'to' => [static fn (Live $l): Live => $l->to(\STDERR)],
+            'columns' => [static fn (Live $l): Live => $l->columns('label')],
+            'theme' => [static fn (Live $l): Live => $l->theme(new Theme())],
+            'fps' => [static fn (Live $l): Live => $l->fps(5)],
+            'barWidth' => [static fn (Live $l): Live => $l->barWidth(20)],
+            'expand' => [static fn (Live $l): Live => $l->expand()],
+            'transient' => [static fn (Live $l): Live => $l->transient()],
+            'handleSignals' => [static fn (Live $l): Live => $l->handleSignals(false)],
+            'unit' => [static fn (Live $l): Live => $l->unit('bytes')],
+            'style' => [static fn (Live $l): Live => $l->style('star')],
+            'frames' => [static fn (Live $l): Live => $l->frames(['a', 'b'])],
+            'spinnerFn' => [static fn (Live $l): Live => $l->spinnerFn(static fn (): string => 'x')],
+            'color' => [static fn (Live $l): Live => $l->color('#fff')],
+            'taskbar' => [static fn (Live $l): Live => $l->taskbar(false)],
+            'caps' => [static fn (Live $l): Live => $l->caps(new Capabilities(true, 80, 'none', true))],
+            'clock' => [static fn (Live $l): Live => $l->clock(static fn (): float => 0.0)],
         ];
     }
 

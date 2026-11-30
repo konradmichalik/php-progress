@@ -29,8 +29,8 @@ use function strlen;
 final class Proc
 {
     /** Cap on retained capture per stream, and on a single un-terminated line. */
-    private const CAPTURE_TAIL = 65536;
-    private const MAX_LINE = 1048576;
+    private const int CAPTURE_TAIL = 65536;
+    private const int MAX_LINE = 1048576;
     /** Captured output, bounded to the last CAPTURE_TAIL bytes per stream (diagnostics only). */
     public string $stdout = '';
     public string $stderr = '';
@@ -200,7 +200,7 @@ final class Proc
             $live->fail(('' !== $this->label ? $this->label.' ' : '')."failed (exit {$exitCode})");
         }
 
-        return (int) $exitCode;
+        return $exitCode;
     }
 
     /**

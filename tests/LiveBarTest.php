@@ -78,7 +78,7 @@ final class LiveBarTest extends TestCase
         $bar->finish();
 
         $frames = $this->frames($read());
-        self::assertNotSame([], array_filter($frames, static fn ($f) => str_contains($f, 'intro.mp4')));
+        self::assertNotSame([], array_filter($frames, static fn (string $f): bool => str_contains($f, 'intro.mp4')));
         self::assertStringNotContainsString('intro.mp4', (string) end($frames));
     }
 
@@ -111,7 +111,7 @@ final class LiveBarTest extends TestCase
         }
         $bar->finish();
         $widths = array_unique(array_map(
-            static fn ($f) => Text::width(rtrim($f)),
+            static fn (string $f): int => Text::width(rtrim($f)),
             $this->frames($read()),
         ));
         self::assertCount(1, $widths, 'line width constant 1%..100%');

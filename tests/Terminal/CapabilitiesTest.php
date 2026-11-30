@@ -23,7 +23,7 @@ use function is_resource;
 
 final class CapabilitiesTest extends TestCase
 {
-    private const ENV_KEYS = ['NO_COLOR', 'COLORTERM', 'TERM', 'LC_ALL', 'LC_CTYPE', 'LANG', 'COLUMNS'];
+    private const array ENV_KEYS = ['NO_COLOR', 'COLORTERM', 'TERM', 'LC_ALL', 'LC_CTYPE', 'LANG', 'COLUMNS'];
 
     /** @var array<string, string|false> */
     private array $savedEnv = [];

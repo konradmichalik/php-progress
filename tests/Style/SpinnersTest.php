@@ -37,7 +37,7 @@ final class SpinnersTest extends TestCase
     public function testFramesAreUniformWidth(): void
     {
         $frames = Spinners::get('moon')['frames'];
-        $widths = array_unique(array_map(static fn (string $f): int => Text::width($f), $frames));
+        $widths = array_unique(array_map(Text::width(...), $frames));
         self::assertCount(1, $widths);
     }
 

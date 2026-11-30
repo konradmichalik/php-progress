@@ -36,7 +36,7 @@ final class SpinnerSegmentTest extends TestCase
             [Status::Stopped, '■'],
         ];
         foreach ($cases as [$status, $icon]) {
-            $task = new Task(null);
+            $task = new Task();
             $task->status = $status;
             $chunk = (new SpinnerSegment(['a'], 100))->render($task, $this->frame(colors: 'truecolor'), 0);
             self::assertSame($icon, $chunk->plain, "icon for {$status->value}");
@@ -46,7 +46,7 @@ final class SpinnerSegmentTest extends TestCase
 
     public function testFinishedIconPlainWhenNotColored(): void
     {
-        $task = new Task(null);
+        $task = new Task();
         $task->status = Status::Success;
         $chunk = (new SpinnerSegment(['a'], 100))->render($task, $this->frame(colors: 'none'), 0);
         self::assertSame('✔', $chunk->plain);
@@ -108,7 +108,7 @@ final class SpinnerSegmentTest extends TestCase
 
     private function runningTask(): Task
     {
-        $task = new Task(null);
+        $task = new Task();
         $task->status = Status::Running;
 
         return $task;

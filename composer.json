@@ -14,7 +14,8 @@
     "require-dev": {
         "konradmichalik/php-cs-fixer-preset": "^0.4.0",
         "phpstan/phpstan": "^2.2",
-        "phpunit/phpunit": "^10.5"
+        "phpunit/phpunit": "^10.5",
+        "rector/rector": "^2.9"
     },
     "suggest": {
         "symfony/console": "Pass \\$output->getStream() to ->to() for Symfony/TYPO3 commands"
@@ -34,6 +35,7 @@
         "analyse": "phpstan analyse",
         "fix:php": "php-cs-fixer fix",
         "lint:php": "php-cs-fixer fix --dry-run --diff",
+        "migration:rector": "rector process -c rector.php",
         "check": [
             "@lint:php",
             "@analyse",
