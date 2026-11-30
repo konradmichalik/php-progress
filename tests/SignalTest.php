@@ -13,22 +13,60 @@ use PHPUnit\Framework\TestCase;
  */
 final class SignalTest extends TestCase
 {
+    protected function setUp(): void
+    {
+        if (!\function_exists('pcntl_signal') || !\function_exists('posix_kill') || stripos(PHP_OS, 'WIN') === 0) {
+            self::markTestSkipped('pcntl/posix unavailable or Windows');
+        }
+    }
+
     public function testSigintRestoresCursorAndReRaises(): void
     {
-        if (!\function_exists('pcntl_signal') || stripos(PHP_OS, 'WIN') === 0) {
-            self::markTestSkipped('pcntl unavailable or Windows');
-        }
+        $r = $this->interruptWorker(null);
 
+        self::assertTrue($r['signaled'], 'worker terminated by a signal');
+        self::assertSame(SIGINT, $r['termsig'], 'terminated by re-raised SIGINT');
+        self::assertStringContainsString("\e[?25h", $r['output'], 'cursor restored');
+        self::assertStringContainsString("\e]9;4;0;0\x07", $r['output'], 'taskbar progress cleared');
+        self::assertStringContainsString("\e[?25h", substr($r['output'], -12), 'restore is at the very end');
+    }
+
+    public function testExistingApplicationHandlerIsKept(): void
+    {
+        $r = $this->interruptWorker('app-handler');
+
+        self::assertFalse($r['signaled'], 'application handler exited normally');
+        self::assertSame(0, $r['exitcode']);
+        self::assertSame('app-handler', $r['marker'], 'application handler ran');
+        self::assertStringContainsString("\e[?25h", $r['output'], 'shutdown function still restores the cursor');
+    }
+
+    public function testSignalIgnoredFromPhpIsKept(): void
+    {
+        $r = $this->interruptWorker('ignore', terminateAfterwards: true);
+
+        self::assertStringContainsString("\e[?25l", $r['output'], 'worker started the live line');
+        self::assertTrue($r['stillRunning'], 'worker survived SIGINT');
+        self::assertFalse($r['stoppedBySigint'], 'SIGINT stayed ignored');
+    }
+
+    /**
+     * Runs signal_worker.php in a real child process and sends it SIGINT, since the
+     * handler cannot be exercised in-process.
+     *
+     * @return array{signaled: bool, termsig: int, exitcode: int, output: string, marker: string, stoppedBySigint: bool, stillRunning: bool}
+     */
+    private function interruptWorker(?string $mode, bool $terminateAfterwards = false): array
+    {
         $out = tempnam(sys_get_temp_dir(), 'phpprogress_sig_out_');
         $ready = tempnam(sys_get_temp_dir(), 'phpprogress_sig_rdy_');
         \assert(\is_string($out) && \is_string($ready));
         @unlink($ready);
-        $worker = __DIR__ . '/signal_worker.php';
 
         // Array form runs php directly (no /bin/sh wrapper), so the pid is the PHP
         // process and a plain SIGINT reaches php-progress's handler.
         $proc = proc_open(
-            ['php', $worker, $out, $ready],
+            array_filter(['php', __DIR__ . '/signal_worker.php', $out, $ready, $mode]),
             [0 => ['file', '/dev/null', 'r'], 1 => ['pipe', 'w'], 2 => ['pipe', 'w']],
             $pipes,
         );
@@ -40,37 +78,36 @@ final class SignalTest extends TestCase
         }
         usleep(100000);
 
-        if (\function_exists('posix_kill')) {
-            @posix_kill($pid, SIGINT);
-        } else {
-            exec('kill -INT ' . (int) $pid . ' 2>/dev/null'); // @codeCoverageIgnore
-        }
+        posix_kill($pid, SIGINT);
 
-        $deadline = microtime(true) + 3.0;
+        $deadline = microtime(true) + ($terminateAfterwards ? 0.5 : 3.0);
         do {
             $st = proc_get_status($proc);
             usleep(20000);
         } while ($st['running'] && microtime(true) < $deadline);
 
-        if ($st['running'] && \function_exists('posix_kill')) {
-            @posix_kill($pid, SIGKILL); // @codeCoverageIgnore
-            usleep(50000);              // @codeCoverageIgnore
+        $stoppedBySigint = !$st['running'] && $st['signaled'] && $st['termsig'] === SIGINT;
+        $stillRunning = $st['running'];
+        if ($stillRunning) {
+            posix_kill($pid, SIGKILL);
+            usleep(50000);
         }
 
-        $signaled = $st['signaled'];
-        $termsig = $st['termsig'];
+        $result = [
+            'signaled' => $st['signaled'],
+            'termsig' => $st['termsig'],
+            'exitcode' => $st['exitcode'],
+            'output' => (string) @file_get_contents($out),
+            'marker' => (string) @file_get_contents($ready),
+            'stoppedBySigint' => $stoppedBySigint,
+            'stillRunning' => $stillRunning,
+        ];
         @fclose($pipes[1]);
         @fclose($pipes[2]);
         @proc_close($proc);
-
-        $raw = (string) @file_get_contents($out);
         @unlink($out);
         @unlink($ready);
 
-        self::assertTrue($signaled, 'worker terminated by a signal');
-        self::assertSame(SIGINT, $termsig, 'terminated by re-raised SIGINT');
-        self::assertStringContainsString("\e[?25h", $raw, 'cursor restored');
-        self::assertStringContainsString("\e]9;4;0;0\x07", $raw, 'taskbar progress cleared');
-        self::assertStringContainsString("\e[?25h", substr($raw, -12), 'restore is at the very end');
+        return $result;
     }
 }
