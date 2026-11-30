@@ -102,6 +102,8 @@ Progress::spinner('Loading')->spinnerFn(function (float $phase, Frame $f): strin
 }, periodMs: 500);
 ```
 
+Colours passed to `color()` and to the `Theme` constructor are `#rrggbb` or `#rgb`; anything else throws an `InvalidArgumentException`.
+
 ### Iteration wrapper
 
 ```php
