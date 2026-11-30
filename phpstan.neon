@@ -1,6 +1,6 @@
 parameters:
-    level: max
-    paths:
-        - src
-        - tests
-    treatPhpDocTypesAsCertain: false
+	level: max
+	paths:
+		- src
+		- tests
+	treatPhpDocTypesAsCertain: false

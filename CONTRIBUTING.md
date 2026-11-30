@@ -38,12 +38,14 @@ composer test:coverage
 ## Check and fix the code style
 
 ```bash
-# PHP-CS-Fixer, dry run
-composer lint:php
+# composer.json, .editorconfig and PHP-CS-Fixer, dry run
+composer lint
 
 # Apply the fixes
-composer fix:php
+composer fix
 ```
+
+The single tools are available as `lint:composer`, `lint:editorconfig` and `lint:php`, and as `fix:composer`, `fix:editorconfig` and `fix:php`.
 
 ## Run static code analysis
 

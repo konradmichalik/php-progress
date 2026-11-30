@@ -33,7 +33,7 @@ jobs:
         run: composer test
 
   code-style:
-    name: PHP-CS-Fixer
+    name: Code style
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -45,7 +45,7 @@ jobs:
       - name: Install dependencies
         run: composer install --no-interaction --no-progress
       - name: Check code style
-        run: composer lint:php
+        run: composer lint
 
   static-analysis:
     name: PHPStan
