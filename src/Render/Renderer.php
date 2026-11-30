@@ -25,12 +25,13 @@ final class Renderer
     private int $width;
     private float $lastWidthCheckMs = -INF;
     private int $lastLineWidth = 0;
+    private string $lastOsc = '';
 
     /** @var \Closure(): float */
     private \Closure $clock;
 
     private static bool $shutdownRegistered = false;
-    /** @var array<int, resource> */
+    /** @var array<int, array{resource, string}> stream and the sequence that restores it */
     private static array $cursorStreams = [];
 
     /**
@@ -45,6 +46,7 @@ final class Renderer
         ?callable $clock = null,
         private readonly bool $refreshWidth = false,
         private readonly bool $handleSignals = true,
+        private readonly bool $taskbar = true,
     ) {
         $this->width = $caps->width;
         $this->clock = $clock !== null
@@ -62,7 +64,7 @@ final class Renderer
         $this->active = true;
         if ($this->caps->tty) {
             $this->write(Ansi::HIDE_CURSOR);
-            self::$cursorStreams[(int) $this->stream] = $this->stream;
+            self::$cursorStreams[(int) $this->stream] = [$this->stream, $this->resetSequence()];
             if (!self::$shutdownRegistered) {
                 self::$shutdownRegistered = true;
                 register_shutdown_function(self::restoreTerminal(...));
@@ -76,12 +78,17 @@ final class Renderer
     /** Restore cursor + clear taskbar progress for every live stream. Idempotent. */
     private static function restoreTerminal(): void
     {
-        foreach (self::$cursorStreams as $s) {
-            if (\is_resource($s)) {
-                @fwrite($s, Ansi::osc94(0) . Ansi::SHOW_CURSOR);
+        foreach (self::$cursorStreams as [$stream, $sequence]) {
+            if (\is_resource($stream)) {
+                @fwrite($stream, $sequence);
             }
         }
         self::$cursorStreams = [];
+    }
+
+    private function resetSequence(): string
+    {
+        return ($this->taskbar ? Ansi::osc94(0) : '') . Ansi::SHOW_CURSOR;
     }
 
     /**
@@ -196,7 +203,8 @@ final class Renderer
                 $this->write("\n");
             }
             $this->lastLineWidth = 0;
-            $this->write(Ansi::osc94(0) . Ansi::SHOW_CURSOR);
+            $this->write($this->resetSequence());
+            $this->lastOsc = '';
             unset(self::$cursorStreams[(int) $this->stream]);
         } else {
             $this->logPlain($task, $this->nowMs(), force: true);
@@ -222,13 +230,22 @@ final class Renderer
         return $this->width;
     }
 
+    /** Taskbar progress only when state or whole percent changed, empty otherwise. */
     private function osc(Task $task): string
     {
+        if (!$this->taskbar) {
+            return '';
+        }
         $frac = $task->fraction();
-
-        return $frac === null
+        $sequence = $frac === null
             ? Ansi::osc94(3)
             : Ansi::osc94(1, (int) floor($frac * 100));
+        if ($sequence === $this->lastOsc) {
+            return '';
+        }
+        $this->lastOsc = $sequence;
+
+        return $sequence;
     }
 
     private function logPlain(Task $task, float $now, bool $force): void

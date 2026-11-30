@@ -41,6 +41,7 @@ final class Live
     private bool $expand = false;
     private bool $transient = false;
     private bool $handleSignals = true;
+    private bool $taskbar = true;
     private string $spinnerStyle = 'dots';
     /** @var array{frames: list<string>, interval: int}|null */
     private ?array $customFrames = null;
@@ -147,6 +148,14 @@ final class Live
         return $this;
     }
 
+    /** Opt out for terminals that misread OSC 9;4 (iTerm2 before 3.6.6 shows a notification). */
+    public function taskbar(bool $enabled = true): self
+    {
+        $this->taskbar = $enabled;
+
+        return $this;
+    }
+
     public function unit(string $unit): self
     {
         $this->task->unit = $unit;
@@ -221,7 +230,7 @@ final class Live
         $refreshWidth = $this->caps === null;
         $caps = $this->caps ?? Capabilities::detect($this->stream);
         $theme = $this->theme ?? ($caps->unicode ? new Theme() : Theme::ascii());
-        $this->renderer = new Renderer($this->stream, $caps, $theme, $this->fps, $this->clock, $refreshWidth, $this->handleSignals);
+        $this->renderer = new Renderer($this->stream, $caps, $theme, $this->fps, $this->clock, $refreshWidth, $this->handleSignals, $this->taskbar);
         $this->layout = new Layout($this->buildSegments($caps, $theme), $this->barWidth, $this->expand);
 
         $this->task->status = Status::Running;

@@ -74,6 +74,49 @@ final class RendererTest extends TestCase
         self::assertStringContainsString("\e]9;4;3;", $read());
     }
 
+    public function testTaskbarSequenceOnlyWhenPercentChanges(): void
+    {
+        [$stream, $read] = $this->memStream();
+        $clock = new Clock();
+        $bar = Live::bar(100.0, 'x')->to($stream)->caps($this->tty(60))->clock($clock)->handleSignals(false)->start();
+        for ($i = 0; $i < 5; $i++) {
+            $clock->ms += 100;
+            $bar->tick();
+        }
+        self::assertSame(1, substr_count($read(), "\e]9;4;1;0\x07"), 'repeated 0% frames emit it once');
+
+        $clock->ms += 100;
+        $bar->progress(10.0);
+        self::assertSame(1, substr_count($read(), "\e]9;4;1;10\x07"));
+        $bar->finish();
+        self::assertStringContainsString("\e]9;4;0;0\x07", $read());
+    }
+
+    public function testTaskbarOptOutWritesNoSequenceAtAll(): void
+    {
+        [$stream, $read] = $this->memStream();
+        $clock = new Clock();
+        $bar = Live::bar(100.0, 'x')->to($stream)->caps($this->tty(60))->clock($clock)->handleSignals(false)
+            ->taskbar(false)->start();
+        $clock->ms += 100;
+        $bar->progress(50.0);
+        $bar->finish();
+
+        self::assertStringNotContainsString("\e]9;4;", $read());
+        self::assertStringContainsString(Ansi::SHOW_CURSOR, $read());
+    }
+
+    public function testRestoreTerminalSkipsTaskbarClearWhenOptedOut(): void
+    {
+        [$stream, $read] = $this->memStream();
+        (new Renderer($stream, $this->tty(60), new Theme(), 12.0, new Clock(), false, false, false))->start();
+
+        (new \ReflectionMethod(Renderer::class, 'restoreTerminal'))->invoke(null);
+
+        self::assertStringNotContainsString("\e]9;4;", $read());
+        self::assertStringEndsWith(Ansi::SHOW_CURSOR, $read());
+    }
+
     public function testEraseTailWhenLineShrinks(): void
     {
         [$stream, $read] = $this->memStream();
