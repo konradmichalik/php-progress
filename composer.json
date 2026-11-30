@@ -1,48 +1,81 @@
 {
-    "name": "konradmichalik/php-progress",
-    "description": "Modern, dependency-free CLI progress bars & spinners for PHP — smooth sub-cell rendering, truecolor gradients, dynamic single-line layout.",
-    "type": "library",
-    "keywords": ["cli", "console", "progress-bar", "spinner", "terminal", "progress", "tui"],
-    "license": "GPL-3.0-or-later",
-    "authors": [
-        { "name": "Konrad Michalik" }
-    ],
-    "require": {
-        "php": "~8.3.0 || ~8.4.0 || ~8.5.0 || ~8.6.0",
-        "ext-mbstring": "*"
-    },
-    "require-dev": {
-        "konradmichalik/php-cs-fixer-preset": "^0.4.0",
-        "phpstan/phpstan": "^2.2",
-        "phpunit/phpunit": "^10.5",
-        "rector/rector": "^2.9"
-    },
-    "suggest": {
-        "symfony/console": "Pass \\$output->getStream() to ->to() for Symfony/TYPO3 commands"
-    },
-    "autoload": {
-        "psr-4": { "KonradMichalik\\PhpProgress\\": "src/" }
-    },
-    "autoload-dev": {
-        "psr-4": { "KonradMichalik\\PhpProgress\\Tests\\": "tests/" }
-    },
-    "scripts": {
-        "test": "phpunit",
-        "test:coverage": [
-            "@putenv XDEBUG_MODE=coverage",
-            "phpunit -d pcov.enabled=0 --coverage-text"
-        ],
-        "analyse": "phpstan analyse",
-        "fix:php": "php-cs-fixer fix",
-        "lint:php": "php-cs-fixer fix --dry-run --diff",
-        "migration:rector": "rector process -c rector.php",
-        "check": [
-            "@lint:php",
-            "@analyse",
-            "@test"
-        ]
-    },
-    "config": {
-        "sort-packages": true
-    }
+	"name": "konradmichalik/php-progress",
+	"description": "Modern, dependency-free CLI progress bars & spinners for PHP — smooth sub-cell rendering, truecolor gradients, dynamic single-line layout.",
+	"license": "GPL-3.0-or-later",
+	"type": "library",
+	"keywords": [
+		"cli",
+		"console",
+		"progress-bar",
+		"spinner",
+		"terminal",
+		"progress",
+		"tui"
+	],
+	"authors": [
+		{
+			"name": "Konrad Michalik"
+		}
+	],
+	"require": {
+		"php": "~8.3.0 || ~8.4.0 || ~8.5.0 || ~8.6.0",
+		"ext-mbstring": "*"
+	},
+	"require-dev": {
+		"armin/editorconfig-cli": "^2.2",
+		"ergebnis/composer-normalize": "^2.59",
+		"konradmichalik/php-cs-fixer-preset": "^0.4.0",
+		"phpstan/phpstan": "^2.2",
+		"phpunit/phpunit": "^10.5",
+		"rector/rector": "^2.9"
+	},
+	"suggest": {
+		"symfony/console": "Pass \\$output->getStream() to ->to() for Symfony/TYPO3 commands"
+	},
+	"autoload": {
+		"psr-4": {
+			"KonradMichalik\\PhpProgress\\": "src/"
+		}
+	},
+	"autoload-dev": {
+		"psr-4": {
+			"KonradMichalik\\PhpProgress\\Tests\\": "tests/"
+		}
+	},
+	"config": {
+		"allow-plugins": {
+			"ergebnis/composer-normalize": true
+		},
+		"sort-packages": true
+	},
+	"scripts": {
+		"analyse": "phpstan analyse",
+		"check": [
+			"@lint",
+			"@analyse",
+			"@test"
+		],
+		"fix": [
+			"@fix:composer",
+			"@fix:editorconfig",
+			"@fix:php"
+		],
+		"fix:composer": "@composer normalize",
+		"fix:editorconfig": "@lint:editorconfig --fix",
+		"fix:php": "php-cs-fixer fix",
+		"lint": [
+			"@lint:composer",
+			"@lint:editorconfig",
+			"@lint:php"
+		],
+		"lint:composer": "@fix:composer --dry-run",
+		"lint:editorconfig": "ec",
+		"lint:php": "php-cs-fixer fix --dry-run --diff",
+		"migration:rector": "rector process -c rector.php",
+		"test": "phpunit",
+		"test:coverage": [
+			"@putenv XDEBUG_MODE=coverage",
+			"phpunit -d pcov.enabled=0 --coverage-text"
+		]
+	}
 }

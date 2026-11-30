@@ -29,9 +29,9 @@ composer install
 composer test                # phpunit
 composer test:coverage       # line coverage, needs Xdebug or PCOV
 composer analyse             # phpstan analyse
-composer lint:php            # php-cs-fixer dry run, `composer fix:php` applies it
+composer lint                # composer.json, .editorconfig and php-cs-fixer dry run, `composer fix` applies them
 composer migration:rector    # rector process, review the diff before committing
-composer check               # lint:php + analyse + test, the same checks as CI
+composer check               # lint + analyse + test, the same checks as CI
 composer validate --strict   # also run in CI
 php examples/showcase.php all   # see it in a real terminal
 ```
@@ -53,8 +53,8 @@ vendor/bin/phpunit tests/Render/LayoutTest.php
 - Every PHP file starts with `declare(strict_types=1);`
 - PHPStan runs at level `max` on `src/` and `tests/` (`phpstan.neon`)
 - CI lints `src` and `tests` with `php -l` on PHP 8.3 to 8.6, so keep code compatible with 8.3
-- PHP-CS-Fixer with `konradmichalik/php-cs-fixer-preset` (`.php-cs-fixer.php`), run `composer fix:php` before committing
-- Rector (`rector.php`, PHP 8.3 level set plus dead code, code quality and type declarations) via `composer migration:rector` (manual, not part of `composer check` or CI), then `composer fix:php`
+- PHP-CS-Fixer with `konradmichalik/php-cs-fixer-preset` (`.php-cs-fixer.php`), run `composer fix` before committing (it also normalizes `composer.json` with `ergebnis/composer-normalize` and applies `.editorconfig` with `armin/editorconfig-cli`). No Rector is configured
+- Rector (`rector.php`, PHP 8.3 level set plus dead code, code quality and type declarations) via `composer migration:rector` (manual, not part of `composer check` or CI), then `composer fix`
 
 ## Git workflow
 
