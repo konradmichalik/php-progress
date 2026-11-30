@@ -65,7 +65,7 @@ final class BarSegment implements FlexSegment
         $shimmerPos = fmod($frame->nowMs / 16.0, $width + 24.0) - 12.0;
 
         $plain = '';
-        $styled = '';
+        $cells = [];
         for ($i = 0; $i < $width; $i++) {
             if ($i < $full || ($i === $full && $eighth > 0)) {
                 $ch = $i < $full ? $th->doneChar : $th->eighths[$eighth - 1];
@@ -79,20 +79,17 @@ final class BarSegment implements FlexSegment
                             $rgb = Ansi::mix($rgb, $white, $boost);
                         }
                     }
-                    $styled .= Ansi::fg($rgb, $depth) . $ch;
+                    $cells[] = [Ansi::fg($rgb, $depth), $ch];
                 }
             } else {
                 $plain .= $th->trackChar;
                 if ($colored) {
-                    $styled .= Ansi::fg($mutedRgb, $depth) . $th->trackChar;
+                    $cells[] = [Ansi::fg($mutedRgb, $depth), $th->trackChar];
                 }
             }
         }
-        if ($colored) {
-            $styled .= Ansi::RESET;
-        }
 
-        return new Chunk($plain, $colored ? $styled : null);
+        return new Chunk($plain, $colored ? self::style($cells) : null);
     }
 
     private function pulse(Task $task, Frame $frame, int $width): Chunk
@@ -109,7 +106,7 @@ final class BarSegment implements FlexSegment
             : 0.0;
 
         $plain = '';
-        $styled = '';
+        $cells = [];
         for ($i = 0; $i < $width; $i++) {
             $d = fmod($pos - $i + $width, (float) $width);
             $t = 1.0 - min(1.0, $d / $tail);
@@ -117,19 +114,37 @@ final class BarSegment implements FlexSegment
                 $plain .= $th->doneChar;
                 if ($colored) {
                     $rgb = Ansi::mix($mutedRgb, $accent, $t);
-                    $styled .= Ansi::fg($rgb, $depth) . $th->doneChar;
+                    $cells[] = [Ansi::fg($rgb, $depth), $th->doneChar];
                 }
             } else {
                 $plain .= $th->trackChar;
                 if ($colored) {
-                    $styled .= Ansi::fg($mutedRgb, $depth) . $th->trackChar;
+                    $cells[] = [Ansi::fg($mutedRgb, $depth), $th->trackChar];
                 }
             }
         }
-        if ($colored) {
-            $styled .= Ansi::RESET;
+
+        return new Chunk($plain, $colored ? self::style($cells) : null);
+    }
+
+    /**
+     * Write a colour sequence only where it differs from the previous cell: track
+     * runs and cells that quantise to the same colour otherwise cost bytes over SSH.
+     *
+     * @param list<array{string, string}> $cells colour sequence and character
+     */
+    private static function style(array $cells): string
+    {
+        $out = '';
+        $last = null;
+        foreach ($cells as [$sgr, $char]) {
+            if ($sgr !== $last) {
+                $out .= $sgr;
+                $last = $sgr;
+            }
+            $out .= $char;
         }
 
-        return new Chunk($plain, $colored ? $styled : null);
+        return $out . Ansi::RESET;
     }
 }
