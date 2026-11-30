@@ -97,9 +97,8 @@ final class Proc
         $partial = ['stdout' => '', 'stderr' => ''];
         $exitCode = null;
 
-        // try/finally so a throwing parse()/onLine() callback can never leak the
-        // child process or its pipes: the finally terminates a still-running child
-        // and closes every handle before the exception propagates.
+        // A throwing parse()/onLine() callback fails the live line; the finally keeps
+        // the child process and its pipes from leaking.
         try {
             while (true) {
                 $read = [];
@@ -159,6 +158,10 @@ final class Proc
                     $this->handleLine($live, $name, $partial[$name]);
                 }
             }
+        } catch (\Throwable $e) {
+            $live->fail();
+
+            throw $e;
         } finally {
             // $proc is still open here (proc_close runs only below): terminate the
             // child if we are unwinding while it is still alive, then close handles.

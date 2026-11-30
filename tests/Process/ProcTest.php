@@ -7,8 +7,11 @@ namespace KonradMichalik\PhpProgress\Tests\Process;
 use KonradMichalik\PhpProgress\Live;
 use KonradMichalik\PhpProgress\Process\Proc;
 use KonradMichalik\PhpProgress\Progress;
+use KonradMichalik\PhpProgress\Status;
 use KonradMichalik\PhpProgress\Support\Text;
+use KonradMichalik\PhpProgress\Terminal\Ansi;
 use KonradMichalik\PhpProgress\Tests\TestCase;
+use PHPUnit\Framework\Attributes\DataProvider;
 
 final class ProcTest extends TestCase
 {
@@ -98,15 +101,33 @@ final class ProcTest extends TestCase
         self::assertStringContainsString('MARKER', $seen);
     }
 
-    public function testThrowingParseTearsDownAndPropagates(): void
+    /** @return array<string, array{\Closure(Proc): Proc}> */
+    public static function throwingCallbacks(): array
     {
-        [$stream] = $this->memStream();
+        $boom = static fn () => throw new \RuntimeException('boom');
+
+        return [
+            'parse' => [static fn (Proc $p): Proc => $p->parse($boom)],
+            'onLine' => [static fn (Proc $p): Proc => $p->onLine($boom)],
+        ];
+    }
+
+    /** @param \Closure(Proc): Proc $attach */
+    #[DataProvider('throwingCallbacks')]
+    public function testThrowingCallbackFailsTheLiveLineBeforePropagating(\Closure $attach): void
+    {
+        [$stream, $read] = $this->memStream();
         $live = $this->barLive($stream);
-        $this->expectException(\RuntimeException::class);
-        Progress::process(['bash', '-c', 'echo 1%; sleep 30'])
-            ->parse(static fn (string $l) => str_contains($l, '1%') ? throw new \RuntimeException('boom') : null)
-            ->live($live)
-            ->run();
+        try {
+            // exec: the child is the sleeping process itself, so terminating it ends the test promptly.
+            $attach(Progress::process(['bash', '-c', 'echo 1%; exec sleep 30']))->live($live)->run();
+            self::fail('exception expected');
+        } catch (\RuntimeException $e) {
+            self::assertSame('boom', $e->getMessage());
+        }
+
+        self::assertSame(Status::Failure, $live->task()->status);
+        self::assertStringEndsWith(Ansi::SHOW_CURSOR, $read(), 'cursor restored before the exception left run()');
     }
 
     public function testLabelIsUsedForDefaultLive(): void
