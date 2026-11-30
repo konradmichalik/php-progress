@@ -30,7 +30,9 @@ final class Capabilities
     public static function classify(bool $tty, int $width): self
     {
         $colors = 'none';
-        if ($tty && getenv('NO_COLOR') === false) {
+        // no-color.org: the variable only counts when it is set and not empty.
+        $noColor = getenv('NO_COLOR');
+        if ($tty && ($noColor === false || $noColor === '')) {
             $ct = strtolower((string) getenv('COLORTERM'));
             $term = strtolower((string) getenv('TERM'));
             if (str_contains($ct, 'truecolor') || str_contains($ct, '24bit')) {

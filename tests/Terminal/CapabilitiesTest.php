@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace KonradMichalik\PhpProgress\Tests\Terminal;
 
 use KonradMichalik\PhpProgress\Terminal\Capabilities;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 final class CapabilitiesTest extends TestCase
@@ -41,11 +42,25 @@ final class CapabilitiesTest extends TestCase
         self::assertSame('none', $caps->colors);
     }
 
-    public function testNoColorEnvDisablesColour(): void
+    /** @return array<string, array{string|null, string}> */
+    public static function noColorValues(): array
     {
-        putenv('NO_COLOR=1');
+        return [
+            'unset keeps colour' => [null, 'truecolor'],
+            'empty keeps colour' => ['', 'truecolor'],
+            'one disables' => ['1', 'none'],
+            'zero disables' => ['0', 'none'],
+        ];
+    }
+
+    #[DataProvider('noColorValues')]
+    public function testNoColorFollowsTheConvention(?string $value, string $expected): void
+    {
+        if ($value !== null) {
+            putenv("NO_COLOR={$value}");
+        }
         putenv('COLORTERM=truecolor');
-        self::assertSame('none', Capabilities::classify(true, 80)->colors);
+        self::assertSame($expected, Capabilities::classify(true, 80)->colors);
     }
 
     public function testTruecolorFromColorterm(): void
