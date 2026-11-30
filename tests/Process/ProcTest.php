@@ -165,4 +165,11 @@ final class ProcTest extends TestCase
         return Live::bar(100.0, 'proc')->columns('label', 'bar', 'percent')
             ->to($stream)->caps($this->tty(60))->handleSignals(false)->fps(1000.0);
     }
+
+    public function testUnknownWatchStreamThrows(): void
+    {
+        $this->expectException(\InvalidArgumentException::class);
+        $this->expectExceptionMessage("Unknown stream 'stdrr', expected one of: stdout, stderr");
+        Progress::process(['true'])->from('stdrr');
+    }
 }

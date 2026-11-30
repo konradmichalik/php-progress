@@ -48,7 +48,10 @@ final class Proc
     /** Which stream carries progress info: 'stdout' | 'stderr' (pv -n uses stderr). */
     public function from(string $stream): self
     {
-        $this->watch = $stream === 'stderr' ? 'stderr' : 'stdout';
+        if ($stream !== 'stdout' && $stream !== 'stderr') {
+            throw new \InvalidArgumentException(sprintf("Unknown stream '%s', expected one of: stdout, stderr", $stream));
+        }
+        $this->watch = $stream;
 
         return $this;
     }
