@@ -29,12 +29,12 @@ final class ElapsedSegmentTest extends TestCase
 
     public function testNullBeforeStart(): void
     {
-        self::assertNull((new ElapsedSegment())->render(new Task(null), $this->frame(), 0));
+        self::assertNull((new ElapsedSegment())->render(new Task(), $this->frame(), 0));
     }
 
     public function testRendersDuration(): void
     {
-        $task = new Task(null);
+        $task = new Task();
         $task->startedAtMs = 1000.0;
         $chunk = (new ElapsedSegment())->render($task, $this->frame(colors: 'none', nowMs: 5000.0), 0);
         self::assertNotNull($chunk);
@@ -44,8 +44,7 @@ final class ElapsedSegmentTest extends TestCase
 
     public function testStyledWhenColored(): void
     {
-        $task = new Task(null);
-        $task->startedAtMs = 0.0;
+        $task = new Task();
         $task->startedAtMs = 1.0; // > 0 so it renders
         $chunk = (new ElapsedSegment())->render($task, $this->frame(colors: 'truecolor', nowMs: 1000.0), 0);
         self::assertNotNull($chunk);

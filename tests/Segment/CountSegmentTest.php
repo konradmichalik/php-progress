@@ -29,7 +29,7 @@ final class CountSegmentTest extends TestCase
 
     public function testNullWithoutTotal(): void
     {
-        self::assertNull((new CountSegment())->render(new Task(null), $this->frame(), 0));
+        self::assertNull((new CountSegment())->render(new Task(), $this->frame(), 0));
     }
 
     public function testItemsCountRightAligned(): void

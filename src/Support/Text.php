@@ -174,7 +174,7 @@ final class Text
             return $s;
         }
         // Drop malformed bytes so later width math and /u regexes stay valid.
-        $s = (string) mb_convert_encoding($s, 'UTF-8', 'UTF-8');
+        $s = mb_convert_encoding($s, 'UTF-8', 'UTF-8');
         // Remove escape-introduced sequences so their printable payload does not linger.
         $s = preg_replace('/\e\][^\x07\e]*(?:\x07|\e\\\\)/', '', $s) ?? $s;   // OSC (7-bit)
         $s = preg_replace('/\e[P^_X][^\e]*(?:\e\\\\)?/', '', $s) ?? $s;       // DCS/APC/PM/SOS (7-bit)

@@ -65,7 +65,7 @@ final class BarSegmentTest extends TestCase
 
     public function testIndeterminatePulse(): void
     {
-        $task = new Task(null);
+        $task = new Task();
         $task->status = Status::Running;
         $chunk = (new BarSegment())->renderFlex($task, $this->frame(colors: 'truecolor', nowMs: 300.0), 20);
         self::assertSame(20, Text::width($chunk->plain));
@@ -73,7 +73,7 @@ final class BarSegmentTest extends TestCase
 
     public function testIndeterminatePulseMonochrome(): void
     {
-        $task = new Task(null);
+        $task = new Task();
         $task->status = Status::Running;
         $chunk = (new BarSegment())->renderFlex($task, $this->frame(colors: 'none', nowMs: 300.0), 20);
         self::assertSame(20, Text::width($chunk->plain));

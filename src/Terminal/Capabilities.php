@@ -15,13 +15,13 @@ namespace KonradMichalik\PhpProgress\Terminal;
 
 use function function_exists;
 
-final class Capabilities
+final readonly class Capabilities
 {
     public function __construct(
-        public readonly bool $tty,
-        public readonly int $width,
-        public readonly string $colors,   // 'truecolor' | '256' | 'basic' | 'none'
-        public readonly bool $unicode,
+        public bool $tty,
+        public int $width,
+        public string $colors,   // 'truecolor' | '256' | 'basic' | 'none'
+        public bool $unicode,
     ) {}
 
     /** @param resource $stream */

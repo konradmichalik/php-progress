@@ -28,7 +28,7 @@ use function in_array;
 final class Spinners
 {
     /** @var array<string, array{frames: list<string>, interval: int}> */
-    private const STYLES = [
+    private const array STYLES = [
         'dots' => ['frames' => ['⠋', '⠙', '⠹', '⠸', '⠼', '⠴', '⠦', '⠧', '⠇', '⠏'], 'interval' => 80],
         'dots2' => ['frames' => ['⣾', '⣽', '⣻', '⢿', '⡿', '⣟', '⣯', '⣷'], 'interval' => 80],
         'line' => ['frames' => ['-', '\\', '|', '/'], 'interval' => 110],
@@ -45,7 +45,7 @@ final class Spinners
     ];
 
     /** Style to use on terminals without a UTF-8 locale. */
-    private const ASCII_FALLBACK = [
+    private const array ASCII_FALLBACK = [
         'star' => 'star-ascii',
     ];
 

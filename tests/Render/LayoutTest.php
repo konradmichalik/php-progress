@@ -21,7 +21,7 @@ use KonradMichalik\PhpProgress\Tests\TestCase;
 
 final class LayoutTest extends TestCase
 {
-    private const BAR_GLYPHS = '/[\x{2500}\x{2588}-\x{258F}]+/u';
+    private const string BAR_GLYPHS = '/[\x{2500}\x{2588}-\x{258F}]+/u';
 
     public function testComposeFitsAndRendersEssentials(): void
     {

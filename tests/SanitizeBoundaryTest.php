@@ -25,8 +25,8 @@ use function count;
  */
 final class SanitizeBoundaryTest extends TestCase
 {
-    private const HOSTILE = "evil\e]0;pwned\x07\e[2J\r\u{009b}2Jtext";
-    private const CLEAN = 'eviltext';
+    private const string HOSTILE = "evil\e]0;pwned\x07\e[2J\r\u{009b}2Jtext";
+    private const string CLEAN = 'eviltext';
 
     public function testTaskConstructorSanitizesTheLabel(): void
     {

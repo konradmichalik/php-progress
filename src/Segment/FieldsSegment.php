@@ -26,8 +26,8 @@ use KonradMichalik\PhpProgress\Terminal\Ansi;
  */
 final class FieldsSegment implements Segment
 {
-    private const VALUE_MAX = 28;
-    private const SEP = ' · ';
+    private const int VALUE_MAX = 28;
+    private const string SEP = ' · ';
 
     public function key(): string
     {
