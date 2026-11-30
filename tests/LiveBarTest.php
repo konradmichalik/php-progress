@@ -240,8 +240,11 @@ final class LiveBarTest extends TestCase
         [$stream, $read] = $this->memStream();
         $clock = new Clock();
         $bar = $this->bar(10.0, 'x', 60, $clock, $stream);
-        self::assertSame($bar, $bar->start());
-        self::assertSame($bar, $bar->start()); // second call returns early
+        $bar->start();
+        $written = strlen($read());
+        self::assertGreaterThan(0, $written, 'the first start() draws');
+        $bar->start(); // second call returns early without drawing again
+        self::assertSame($written, strlen($read()));
         $bar->finish();
     }
 
@@ -277,6 +280,7 @@ final class LiveBarTest extends TestCase
         self::assertSame(50, $max);
     }
 
+    /** @param resource $stream */
     private function bar(?float $total, string $label, int $width, Clock $clock, $stream, string $colors = 'truecolor'): Live
     {
         return Live::bar($total, $label)

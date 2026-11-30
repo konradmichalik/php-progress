@@ -4,7 +4,7 @@
 
 `konradmichalik/php-progress` is a dependency-free CLI progress bar and spinner library for PHP. It renders a single dynamic line with sub-cell smooth bars and truecolor gradients that reflows as information appears.
 
-- PHP `>=8.1`, only `ext-mbstring` at runtime
+- PHP `^8.1`, only `ext-mbstring` at runtime
 - Framework-agnostic. Symfony Console or TYPO3 commands pass `$output->getStream()` to `->to()`
 - License: GPL-3.0-or-later
 
@@ -49,13 +49,13 @@ vendor/bin/phpunit tests/Render/LayoutTest.php
 ## Code style and static analysis
 
 - Every PHP file starts with `declare(strict_types=1);`
-- PHPStan runs at level `max` on `src/` (`phpstan.neon`)
-- CI lints `src` and `tests` with `php -l` on PHP 8.1 to 8.4, so keep code compatible with 8.1
+- PHPStan runs at level `max` on `src/` and `tests/` (`phpstan.neon`)
+- CI lints `src` and `tests` with `php -l` on PHP 8.1 to 8.5, so keep code compatible with 8.1
 - No PHP-CS-Fixer, Rector or other linter is configured
 
 ## Git workflow
 
 - Commit format: `<type>: <description>` with type one of feat, fix, refactor, docs, test, chore, perf, ci
 - No co-author trailers
-- CI (`.github/workflows/ci.yml`) runs tests on PHP 8.1 to 8.4, PHPStan on 8.3 and coverage on 8.3
+- CI (`.github/workflows/ci.yml`) runs tests on PHP 8.1 to 8.5, PHPStan on 8.3 and coverage on 8.3
 - Open a pull request, ideally referencing an issue. See `CONTRIBUTING.md`

@@ -85,13 +85,14 @@ final class AnsiTest extends TestCase
         self::assertSame('', Ansi::fg([1, 2, 3], 'none'));
     }
 
+    /** @param array{int, int, int} $rgb */
     #[DataProvider('to256Provider')]
     public function testTo256(array $rgb, int $expected): void
     {
         self::assertSame($expected, Ansi::to256($rgb));
     }
 
-    /** @return list<array{array{0:int,1:int,2:int}, int}> */
+    /** @return array<string, array{array{int, int, int}, int}> */
     public static function to256Provider(): array
     {
         return [

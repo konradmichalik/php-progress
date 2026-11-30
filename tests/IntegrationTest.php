@@ -162,7 +162,7 @@ final class IntegrationTest extends TestCase
                 return false;
             }
 
-            public function render(Task $task, Frame $frame, int $level): ?Chunk
+            public function render(Task $task, Frame $frame, int $level): Chunk
             {
                 return new Chunk('*' . str_repeat('*', (int) (($task->fraction() ?? 0) * 3)));
             }
@@ -204,6 +204,7 @@ final class IntegrationTest extends TestCase
     public function testToRejectsInvalidTarget(): void
     {
         $this->expectException(\InvalidArgumentException::class);
-        Live::bar(10.0, 'x')->to('not a stream');
+        // Reflection: the docblock forbids a string, passing one is the point of this test.
+        (new \ReflectionMethod(Live::class, 'to'))->invoke(Live::bar(10.0, 'x'), 'not a stream');
     }
 }
