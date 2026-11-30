@@ -2,12 +2,24 @@
 
 declare(strict_types=1);
 
+/*
+ * This file is part of the "php-progress" Composer package.
+ *
+ * (c) Konrad Michalik
+ *
+ * For the full copyright and license information, please view the LICENSE
+ * file that was distributed with this source code.
+ */
+
 namespace KonradMichalik\PhpProgress\Tests;
 
-use KonradMichalik\PhpProgress\Frame;
-use KonradMichalik\PhpProgress\Live;
+use InvalidArgumentException;
+use KonradMichalik\PhpProgress\{Frame, Live};
 use KonradMichalik\PhpProgress\Support\Text;
 use KonradMichalik\PhpProgress\Terminal\Capabilities;
+
+use function array_slice;
+use function count;
 
 final class LiveSpinnerTest extends TestCase
 {
@@ -16,7 +28,7 @@ final class LiveSpinnerTest extends TestCase
         [$stream, $read] = $this->memStream();
         $clock = new Clock();
         $sp = $this->spinner('Connecting', $this->tty(100), $clock, $stream)->start();
-        for ($i = 0; $i < 12; $i++) {
+        for ($i = 0; $i < 12; ++$i) {
             $clock->ms += 90;
             $sp->tick();
         }
@@ -40,7 +52,7 @@ final class LiveSpinnerTest extends TestCase
         $clock = new Clock();
         $sp = Live::spinner('Cogitating')->style('star')->color('#d97757')
             ->to($stream)->caps($this->tty(72))->clock($clock)->handleSignals(false)->start();
-        for ($i = 0; $i < 10; $i++) {
+        for ($i = 0; $i < 10; ++$i) {
             $clock->ms += 90;
             $sp->tick();
         }
@@ -48,7 +60,7 @@ final class LiveSpinnerTest extends TestCase
         $glyphs = [];
         foreach ($this->frames($read()) as $f) {
             $f = ltrim($f);
-            if ($f !== '') {
+            if ('' !== $f) {
                 $glyphs[] = mb_substr($f, 0, 1);
             }
         }
@@ -63,7 +75,7 @@ final class LiveSpinnerTest extends TestCase
         $sp = Live::spinner('Working')->style('star')
             ->to($stream)->caps(new Capabilities(true, 72, 'truecolor', false))
             ->clock($clock)->handleSignals(false)->start();
-        for ($i = 0; $i < 6; $i++) {
+        for ($i = 0; $i < 6; ++$i) {
             $clock->ms += 100;
             $sp->tick();
         }
@@ -80,7 +92,7 @@ final class LiveSpinnerTest extends TestCase
             $clock = new Clock();
             $sp = Live::spinner('Working')->style($style)
                 ->to($stream)->caps($this->tty(72))->clock($clock)->handleSignals(false)->start();
-            for ($i = 0; $i < 12; $i++) {
+            for ($i = 0; $i < 12; ++$i) {
                 $clock->ms += 100;
                 $sp->tick();
             }
@@ -89,11 +101,11 @@ final class LiveSpinnerTest extends TestCase
             $widths = [];
             foreach ($this->frames($read()) as $f) {
                 $f = rtrim($f);
-                if ($f === '') {
+                if ('' === $f) {
                     continue;
                 }
                 $lead = explode(' ', ltrim($f))[0];
-                if ($lead === '✔') {
+                if ('✔' === $lead) {
                     continue;
                 }
                 $widths[Text::width($lead)] = true;
@@ -111,7 +123,7 @@ final class LiveSpinnerTest extends TestCase
         $sp = Live::spinner('x')->style('comet')
             ->to($stream)->caps(new Capabilities(true, 72, 'none', true))
             ->clock($clock)->handleSignals(false)->start();
-        for ($i = 0; $i < 6; $i++) {
+        for ($i = 0; $i < 6; ++$i) {
             $clock->ms += 110;
             $sp->tick();
         }
@@ -126,7 +138,7 @@ final class LiveSpinnerTest extends TestCase
         $sp = Live::spinner('x')->style('wave')
             ->to($stream)->caps(new Capabilities(true, 72, 'truecolor', false))
             ->clock($clock)->handleSignals(false)->start();
-        for ($i = 0; $i < 5; $i++) {
+        for ($i = 0; $i < 5; ++$i) {
             $clock->ms += 120;
             $sp->tick();
         }
@@ -141,11 +153,11 @@ final class LiveSpinnerTest extends TestCase
         $fn = static function (float $phase, Frame $frame): string {
             $n = (int) round($phase * 3) % 4;
 
-            return str_repeat('=', $n) . '>' . str_repeat(' ', 3 - $n);
+            return str_repeat('=', $n).'>'.str_repeat(' ', 3 - $n);
         };
         $sp = Live::spinner('Loading')->spinnerFn($fn, periodMs: 400)
             ->to($stream)->caps($this->tty(72))->clock($clock)->handleSignals(false)->start();
-        for ($i = 0; $i < 8; $i++) {
+        for ($i = 0; $i < 8; ++$i) {
             $clock->ms += 100;
             $sp->tick();
         }
@@ -153,7 +165,7 @@ final class LiveSpinnerTest extends TestCase
         $leads = [];
         foreach ($this->frames($read()) as $f) {
             $f = rtrim($f);
-            if ($f !== '' && !str_contains($f, '✔')) {
+            if ('' !== $f && !str_contains($f, '✔')) {
                 $leads[] = mb_substr($f, 0, 4);
             }
         }
@@ -166,7 +178,7 @@ final class LiveSpinnerTest extends TestCase
         $clock = new Clock();
         $sp = Live::spinner('Working')->frames(['◐', '◓', '◑', '◒'], intervalMs: 120)->color('#7c9cff')
             ->to($stream)->caps($this->tty(60))->clock($clock)->handleSignals(false)->start();
-        for ($i = 0; $i < 4; $i++) {
+        for ($i = 0; $i < 4; ++$i) {
             $clock->ms += 120;
             $sp->tick();
         }
@@ -185,15 +197,15 @@ final class LiveSpinnerTest extends TestCase
         self::assertStringContainsString('Schema up to date', Text::stripAnsi($read()));
     }
 
+    public function testInvalidSpinnerColourThrowsAtConfiguration(): void
+    {
+        $this->expectException(InvalidArgumentException::class);
+        Live::spinner('x')->color('red');
+    }
+
     /** @param resource $stream */
     private function spinner(string $label, Capabilities $caps, Clock $clock, $stream): Live
     {
         return Live::spinner($label)->to($stream)->caps($caps)->clock($clock)->handleSignals(false);
-    }
-
-    public function testInvalidSpinnerColourThrowsAtConfiguration(): void
-    {
-        $this->expectException(\InvalidArgumentException::class);
-        Live::spinner('x')->color('red');
     }
 }

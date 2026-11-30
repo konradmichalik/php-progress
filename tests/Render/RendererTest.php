@@ -2,21 +2,30 @@
 
 declare(strict_types=1);
 
+/*
+ * This file is part of the "php-progress" Composer package.
+ *
+ * (c) Konrad Michalik
+ *
+ * For the full copyright and license information, please view the LICENSE
+ * file that was distributed with this source code.
+ */
+
 namespace KonradMichalik\PhpProgress\Tests\Render;
 
-use KonradMichalik\PhpProgress\Live;
-use KonradMichalik\PhpProgress\Render\Layout;
-use KonradMichalik\PhpProgress\Render\Renderer;
-use KonradMichalik\PhpProgress\Segment\BarSegment;
-use KonradMichalik\PhpProgress\Segment\LabelSegment;
-use KonradMichalik\PhpProgress\Segment\PercentSegment;
+use Closure;
+use KonradMichalik\PhpProgress\{Live, Task};
+use KonradMichalik\PhpProgress\Render\{Layout, Renderer};
+use KonradMichalik\PhpProgress\Segment\{BarSegment, LabelSegment, PercentSegment};
 use KonradMichalik\PhpProgress\Style\Theme;
 use KonradMichalik\PhpProgress\Support\Text;
-use KonradMichalik\PhpProgress\Task;
-use KonradMichalik\PhpProgress\Terminal\Ansi;
-use KonradMichalik\PhpProgress\Terminal\Capabilities;
-use KonradMichalik\PhpProgress\Tests\Clock;
-use KonradMichalik\PhpProgress\Tests\TestCase;
+use KonradMichalik\PhpProgress\Terminal\{Ansi, Capabilities};
+use KonradMichalik\PhpProgress\Tests\{Clock, TestCase};
+use ReflectionMethod;
+
+use function count;
+use function function_exists;
+use function strlen;
 
 final class RendererTest extends TestCase
 {
@@ -61,7 +70,7 @@ final class RendererTest extends TestCase
             $frames = $this->frames($read());
             self::assertLessThanOrEqual(30, Text::width((string) end($frames)));
         } finally {
-            $saved === false ? putenv('COLUMNS') : putenv("COLUMNS={$saved}");
+            false === $saved ? putenv('COLUMNS') : putenv("COLUMNS={$saved}");
         }
     }
 
@@ -79,7 +88,7 @@ final class RendererTest extends TestCase
         [$stream, $read] = $this->memStream();
         $clock = new Clock();
         $bar = Live::bar(100.0, 'x')->to($stream)->caps($this->tty(60))->clock($clock)->handleSignals(false)->start();
-        for ($i = 0; $i < 5; $i++) {
+        for ($i = 0; $i < 5; ++$i) {
             $clock->ms += 100;
             $bar->tick();
         }
@@ -111,7 +120,7 @@ final class RendererTest extends TestCase
         [$stream, $read] = $this->memStream();
         (new Renderer($stream, $this->tty(60), new Theme(), 12.0, new Clock(), false, false, false))->start();
 
-        (new \ReflectionMethod(Renderer::class, 'restoreTerminal'))->invoke(null);
+        (new ReflectionMethod(Renderer::class, 'restoreTerminal'))->invoke(null);
 
         self::assertStringNotContainsString("\e]9;4;", $read());
         self::assertStringEndsWith(Ansi::SHOW_CURSOR, $read());
@@ -136,7 +145,7 @@ final class RendererTest extends TestCase
         $clock = new Clock();
         $bar = Live::bar(100.0, 'CI import')->to($stream)->caps(new Capabilities(false, 80, 'none', true))
             ->clock($clock)->start();
-        for ($i = 0; $i < 100; $i++) {
+        for ($i = 0; $i < 100; ++$i) {
             $clock->ms += 50;
             $bar->advance();
         }
@@ -192,7 +201,7 @@ final class RendererTest extends TestCase
         $renderer = new Renderer($stream, $this->tty(60), new Theme(), 12.0, new Clock(), false, false);
         $renderer->start(); // registers the stream in the cursor-restore set
 
-        $method = new \ReflectionMethod(Renderer::class, 'restoreTerminal');
+        $method = new ReflectionMethod(Renderer::class, 'restoreTerminal');
         $method->invoke(null);
 
         $raw = $read();
@@ -216,28 +225,28 @@ final class RendererTest extends TestCase
 
     public function testInstallSignalHandlersRegistersAndIsIdempotent(): void
     {
-        if (!\function_exists('pcntl_signal') || !\function_exists('pcntl_async_signals')) {
+        if (!function_exists('pcntl_signal') || !function_exists('pcntl_async_signals')) {
             self::markTestSkipped('pcntl unavailable');
         }
-        $prevInt = pcntl_signal_get_handler(SIGINT);
-        $prevTerm = pcntl_signal_get_handler(SIGTERM);
-        pcntl_signal(SIGINT, SIG_DFL);
-        pcntl_signal(SIGTERM, SIG_DFL);
+        $prevInt = pcntl_signal_get_handler(\SIGINT);
+        $prevTerm = pcntl_signal_get_handler(\SIGTERM);
+        pcntl_signal(\SIGINT, \SIG_DFL);
+        pcntl_signal(\SIGTERM, \SIG_DFL);
 
         try {
             [$s1] = $this->memStream();
             (new Renderer($s1, $this->tty(60), new Theme(), 12.0, new Clock(), false, true))->start();
-            self::assertInstanceOf(\Closure::class, pcntl_signal_get_handler(SIGINT));
+            self::assertInstanceOf(Closure::class, pcntl_signal_get_handler(\SIGINT));
 
             // A second start finds the library handler in place and keeps it.
-            $first = pcntl_signal_get_handler(SIGINT);
+            $first = pcntl_signal_get_handler(\SIGINT);
             [$s2] = $this->memStream();
             (new Renderer($s2, $this->tty(60), new Theme(), 12.0, new Clock(), false, true))->start();
-            self::assertSame($first, pcntl_signal_get_handler(SIGINT));
-            self::assertInstanceOf(\Closure::class, pcntl_signal_get_handler(SIGTERM));
+            self::assertSame($first, pcntl_signal_get_handler(\SIGINT));
+            self::assertInstanceOf(Closure::class, pcntl_signal_get_handler(\SIGTERM));
         } finally {
-            pcntl_signal(SIGINT, $prevInt);
-            pcntl_signal(SIGTERM, $prevTerm);
+            pcntl_signal(\SIGINT, $prevInt);
+            pcntl_signal(\SIGTERM, $prevTerm);
             pcntl_async_signals(false);
         }
     }

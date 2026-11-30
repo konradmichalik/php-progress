@@ -2,11 +2,19 @@
 
 declare(strict_types=1);
 
+/*
+ * This file is part of the "php-progress" Composer package.
+ *
+ * (c) Konrad Michalik
+ *
+ * For the full copyright and license information, please view the LICENSE
+ * file that was distributed with this source code.
+ */
+
 namespace KonradMichalik\PhpProgress\Tests\Segment;
 
 use KonradMichalik\PhpProgress\Segment\EtaSegment;
-use KonradMichalik\PhpProgress\Status;
-use KonradMichalik\PhpProgress\Task;
+use KonradMichalik\PhpProgress\{Status, Task};
 use KonradMichalik\PhpProgress\Tests\TestCase;
 
 final class EtaSegmentTest extends TestCase

@@ -2,7 +2,19 @@
 
 declare(strict_types=1);
 
+/*
+ * This file is part of the "php-progress" Composer package.
+ *
+ * (c) Konrad Michalik
+ *
+ * For the full copyright and license information, please view the LICENSE
+ * file that was distributed with this source code.
+ */
+
 namespace KonradMichalik\PhpProgress\Support;
+
+use function count;
+use function sprintf;
 
 final class Text
 {
@@ -11,7 +23,7 @@ final class Text
         return mb_strwidth($s, 'UTF-8');
     }
 
-    public static function pad(string $s, int $width, int $type = STR_PAD_RIGHT): string
+    public static function pad(string $s, int $width, int $type = \STR_PAD_RIGHT): string
     {
         $diff = $width - self::width($s);
         if ($diff <= 0) {
@@ -19,7 +31,7 @@ final class Text
         }
         $pad = str_repeat(' ', $diff);
 
-        return $type === STR_PAD_LEFT ? $pad . $s : $s . $pad;
+        return \STR_PAD_LEFT === $type ? $pad.$s : $s.$pad;
     }
 
     /** Middle-ellipsis, display-width aware (keeps start & end, e.g. paths). */
@@ -31,30 +43,30 @@ final class Text
         if ($max <= 1) {
             return '…';
         }
-        $chars = preg_split('//u', $s, -1, PREG_SPLIT_NO_EMPTY) ?: [];
+        $chars = preg_split('//u', $s, -1, \PREG_SPLIT_NO_EMPTY) ?: [];
         $keep = $max - 1;
         $leftBudget = intdiv($keep, 2);
 
         $left = '';
         $w = 0;
         $i = 0;
-        $n = \count($chars);
+        $n = count($chars);
         while ($i < $n && $w + mb_strwidth($chars[$i], 'UTF-8') <= $leftBudget) {
             $left .= $chars[$i];
             $w += mb_strwidth($chars[$i], 'UTF-8');
-            $i++;
+            ++$i;
         }
         $rightBudget = $keep - $w;
         $right = '';
         $w2 = 0;
         $j = $n - 1;
         while ($j >= $i && $w2 + mb_strwidth($chars[$j], 'UTF-8') <= $rightBudget) {
-            $right = $chars[$j] . $right;
+            $right = $chars[$j].$right;
             $w2 += mb_strwidth($chars[$j], 'UTF-8');
-            $j--;
+            --$j;
         }
 
-        return $left . '…' . $right;
+        return $left.'…'.$right;
     }
 
     public static function truncateEnd(string $s, int $max): string
@@ -65,7 +77,7 @@ final class Text
         if ($max <= 1) {
             return '…';
         }
-        $chars = preg_split('//u', $s, -1, PREG_SPLIT_NO_EMPTY) ?: [];
+        $chars = preg_split('//u', $s, -1, \PREG_SPLIT_NO_EMPTY) ?: [];
         $out = '';
         $w = 0;
         foreach ($chars as $ch) {
@@ -77,7 +89,7 @@ final class Text
             $w += $cw;
         }
 
-        return $out . '…';
+        return $out.'…';
     }
 
     public static function bytes(float $n): string
@@ -86,10 +98,10 @@ final class Text
         $i = 0;
         while ($n >= 1024 && $i < 4) {
             $n /= 1024;
-            $i++;
+            ++$i;
         }
 
-        return ($i === 0 ? sprintf('%d', $n) : sprintf('%.1f', $n)) . ' ' . $units[$i];
+        return (0 === $i ? sprintf('%d', $n) : sprintf('%.1f', $n)).' '.$units[$i];
     }
 
     public static function duration(float $seconds): string
@@ -122,21 +134,21 @@ final class Text
             '/(\e\][^\x07\e]*(?:\x07|\e\\\\)|\e\[[0-9;?]*[ -\/]*[@-~])/u',
             $s,
             -1,
-            PREG_SPLIT_DELIM_CAPTURE | PREG_SPLIT_NO_EMPTY,
+            \PREG_SPLIT_DELIM_CAPTURE | \PREG_SPLIT_NO_EMPTY,
         ) ?: [];
         $out = '';
         $w = 0;
         $sawEscape = false;
         foreach ($tokens as $tok) {
-            if ($tok !== '' && $tok[0] === "\e") {
+            if ('' !== $tok && "\e" === $tok[0]) {
                 $out .= $tok; // escape sequence: keep verbatim, contributes no width
                 $sawEscape = true;
                 continue;
             }
-            foreach (preg_split('//u', $tok, -1, PREG_SPLIT_NO_EMPTY) ?: [] as $ch) {
+            foreach (preg_split('//u', $tok, -1, \PREG_SPLIT_NO_EMPTY) ?: [] as $ch) {
                 $cw = mb_strwidth($ch, 'UTF-8');
                 if ($w + $cw > $max) {
-                    return $out . ($sawEscape ? "\e[0m" : '');
+                    return $out.($sawEscape ? "\e[0m" : '');
                 }
                 $out .= $ch;
                 $w += $cw;
@@ -158,7 +170,7 @@ final class Text
      */
     public static function sanitize(string $s): string
     {
-        if ($s === '') {
+        if ('' === $s) {
             return $s;
         }
         // Drop malformed bytes so later width math and /u regexes stay valid.
@@ -175,6 +187,7 @@ final class Text
         // Hard guarantee: no C0/C1 control code point (incl. lone ESC, CR, LF,
         // TAB, BEL, BS, DEL and every 8-bit C1) survives.
         $s = preg_replace('/[\x{0080}-\x{009F}]/u', '', $s) ?? $s;
+
         return preg_replace('/[\x00-\x1F\x7F]/', '', $s) ?? $s;
     }
 }

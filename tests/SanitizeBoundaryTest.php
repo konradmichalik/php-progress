@@ -2,14 +2,22 @@
 
 declare(strict_types=1);
 
+/*
+ * This file is part of the "php-progress" Composer package.
+ *
+ * (c) Konrad Michalik
+ *
+ * For the full copyright and license information, please view the LICENSE
+ * file that was distributed with this source code.
+ */
+
 namespace KonradMichalik\PhpProgress\Tests;
 
-use KonradMichalik\PhpProgress\Frame;
-use KonradMichalik\PhpProgress\Live;
-use KonradMichalik\PhpProgress\Render\Chunk;
-use KonradMichalik\PhpProgress\Render\Segment;
-use KonradMichalik\PhpProgress\Task;
+use KonradMichalik\PhpProgress\{Frame, Live, Task};
+use KonradMichalik\PhpProgress\Render\{Chunk, Segment};
 use KonradMichalik\PhpProgress\Terminal\Capabilities;
+
+use function count;
 
 /**
  * Display text is sanitized where it enters the task, so a segment that reads
@@ -70,7 +78,7 @@ final class SanitizeBoundaryTest extends TestCase
         $live->set(self::HOSTILE, self::HOSTILE);
         $live->succeed(self::HOSTILE);
 
-        [$label, $fields, $final] = $spy->seen[\count($spy->seen) - 1];
+        [$label, $fields, $final] = $spy->seen[count($spy->seen) - 1];
         self::assertSame(self::CLEAN, $label);
         self::assertSame([self::CLEAN => self::CLEAN], $fields);
         self::assertSame(self::CLEAN, $final);

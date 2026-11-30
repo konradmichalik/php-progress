@@ -2,9 +2,22 @@
 
 declare(strict_types=1);
 
+/*
+ * This file is part of the "php-progress" Composer package.
+ *
+ * (c) Konrad Michalik
+ *
+ * For the full copyright and license information, please view the LICENSE
+ * file that was distributed with this source code.
+ */
+
 namespace KonradMichalik\PhpProgress\Tests;
 
 use PHPUnit\Framework\TestCase;
+
+use function assert;
+use function function_exists;
+use function is_string;
 
 /**
  * The SIGINT/SIGTERM handling cannot be exercised in-process (the handler
@@ -15,7 +28,7 @@ final class SignalTest extends TestCase
 {
     protected function setUp(): void
     {
-        if (!\function_exists('pcntl_signal') || !\function_exists('posix_kill') || stripos(PHP_OS, 'WIN') === 0) {
+        if (!function_exists('pcntl_signal') || !function_exists('posix_kill') || 0 === stripos(\PHP_OS, 'WIN')) {
             self::markTestSkipped('pcntl/posix unavailable or Windows');
         }
     }
@@ -25,7 +38,7 @@ final class SignalTest extends TestCase
         $r = $this->interruptWorker(null);
 
         self::assertTrue($r['signaled'], 'worker terminated by a signal');
-        self::assertSame(SIGINT, $r['termsig'], 'terminated by re-raised SIGINT');
+        self::assertSame(\SIGINT, $r['termsig'], 'terminated by re-raised SIGINT');
         self::assertStringContainsString("\e[?25h", $r['output'], 'cursor restored');
         self::assertStringContainsString("\e]9;4;0;0\x07", $r['output'], 'taskbar progress cleared');
         self::assertStringContainsString("\e[?25h", substr($r['output'], -12), 'restore is at the very end');
@@ -60,25 +73,25 @@ final class SignalTest extends TestCase
     {
         $out = tempnam(sys_get_temp_dir(), 'phpprogress_sig_out_');
         $ready = tempnam(sys_get_temp_dir(), 'phpprogress_sig_rdy_');
-        \assert(\is_string($out) && \is_string($ready));
+        assert(is_string($out) && is_string($ready));
         @unlink($ready);
 
         // Array form runs php directly (no /bin/sh wrapper), so the pid is the PHP
         // process and a plain SIGINT reaches php-progress's handler.
         $proc = proc_open(
-            array_filter(['php', __DIR__ . '/signal_worker.php', $out, $ready, $mode]),
+            array_filter(['php', __DIR__.'/signal_worker.php', $out, $ready, $mode]),
             [0 => ['file', '/dev/null', 'r'], 1 => ['pipe', 'w'], 2 => ['pipe', 'w']],
             $pipes,
         );
         self::assertIsResource($proc);
         $pid = proc_get_status($proc)['pid'];
 
-        for ($i = 0; $i < 200 && !is_file($ready); $i++) {
+        for ($i = 0; $i < 200 && !is_file($ready); ++$i) {
             usleep(10000);
         }
         usleep(100000);
 
-        posix_kill($pid, SIGINT);
+        posix_kill($pid, \SIGINT);
 
         $deadline = microtime(true) + ($terminateAfterwards ? 0.5 : 3.0);
         do {
@@ -86,10 +99,10 @@ final class SignalTest extends TestCase
             usleep(20000);
         } while ($st['running'] && microtime(true) < $deadline);
 
-        $stoppedBySigint = !$st['running'] && $st['signaled'] && $st['termsig'] === SIGINT;
+        $stoppedBySigint = !$st['running'] && $st['signaled'] && \SIGINT === $st['termsig'];
         $stillRunning = $st['running'];
         if ($stillRunning) {
-            posix_kill($pid, SIGKILL);
+            posix_kill($pid, \SIGKILL);
             usleep(50000);
         }
 

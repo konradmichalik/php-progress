@@ -2,11 +2,21 @@
 
 declare(strict_types=1);
 
+/*
+ * This file is part of the "php-progress" Composer package.
+ *
+ * (c) Konrad Michalik
+ *
+ * For the full copyright and license information, please view the LICENSE
+ * file that was distributed with this source code.
+ */
+
 namespace KonradMichalik\PhpProgress\Render;
 
-use KonradMichalik\PhpProgress\Frame;
+use KonradMichalik\PhpProgress\{Frame, Task};
 use KonradMichalik\PhpProgress\Support\Text;
-use KonradMichalik\PhpProgress\Task;
+
+use function count;
 
 /**
  * Responsive single-line reflow:
@@ -33,8 +43,7 @@ final class Layout
         private readonly array $segments,
         private readonly int $flexMax = 40,
         private readonly bool $expand = false,
-    ) {
-    }
+    ) {}
 
     public function compose(Task $task, Frame $frame): string
     {
@@ -52,7 +61,7 @@ final class Layout
         $chunks = [];
         $flexAvail = 0;
 
-        for ($guard = 0; $guard < 32; $guard++) {
+        for ($guard = 0; $guard < 32; ++$guard) {
             $chunks = [];
             $fixedW = 0;
             foreach ($this->segments as $seg) {
@@ -60,22 +69,22 @@ final class Layout
                     continue;
                 }
                 $chunk = $seg->render($task, $frame, $levels[$seg->key()]);
-                if ($chunk === null) {
+                if (null === $chunk) {
                     continue;
                 }
                 $chunks[$seg->key()] = $chunk;
                 $fixedW += $chunk->width();
             }
 
-            $parts = \count($chunks) + ($flex !== null ? 1 : 0);
+            $parts = count($chunks) + (null !== $flex ? 1 : 0);
             $gaps = max(0, $parts - 1);
             $flexAvail = $frame->width - $fixedW - $gaps * $sepW;
 
             // Aim for a comfortable bar (capped by flexMax, so an explicit small
             // barWidth() stays small); tighten() falls back to minWidth once
             // there is nothing left to sacrifice.
-            $comfort = $flex !== null ? min($this->flexMax, self::FLEX_COMFORT) : 0;
-            $fits = $flex !== null ? $flexAvail >= $comfort : $flexAvail >= 0;
+            $comfort = null !== $flex ? min($this->flexMax, self::FLEX_COMFORT) : 0;
+            $fits = null !== $flex ? $flexAvail >= $comfort : $flexAvail >= 0;
             if ($fits) {
                 break;
             }
@@ -103,7 +112,7 @@ final class Layout
                 $visible += $chunks[$key]->width();
             }
         }
-        $visible += max(0, \count($out) - 1) * $sepW;
+        $visible += max(0, count($out) - 1) * $sepW;
 
         $line = implode(self::SEP, $out);
 
@@ -115,8 +124,8 @@ final class Layout
 
     /**
      * @param array<string, Chunk> $chunks
-     * @param array<string, int> $levels
-     * @param array<string, true> $dropped
+     * @param array<string, int>   $levels
+     * @param array<string, true>  $dropped
      */
     private function tighten(Task $task, array $chunks, array &$levels, array &$dropped): bool
     {
@@ -136,7 +145,7 @@ final class Layout
         foreach ($candidates as $seg) {
             $key = $seg->key();
             if ($seg->canDegrade($levels[$key])) {
-                $levels[$key]++;
+                ++$levels[$key];
 
                 return true;
             }
@@ -144,7 +153,7 @@ final class Layout
                 continue;
             }
             // Sticky fields are the user's promise -- never drop them entirely.
-            if ($key === 'fields' && $task->hasStickyFields()) {
+            if ('fields' === $key && $task->hasStickyFields()) {
                 continue;
             }
             $dropped[$key] = true;

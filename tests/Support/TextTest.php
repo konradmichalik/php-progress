@@ -2,6 +2,15 @@
 
 declare(strict_types=1);
 
+/*
+ * This file is part of the "php-progress" Composer package.
+ *
+ * (c) Konrad Michalik
+ *
+ * For the full copyright and license information, please view the LICENSE
+ * file that was distributed with this source code.
+ */
+
 namespace KonradMichalik\PhpProgress\Tests\Support;
 
 use KonradMichalik\PhpProgress\Support\Text;
@@ -24,7 +33,7 @@ final class TextTest extends TestCase
 
     public function testPadLeft(): void
     {
-        self::assertSame('   ab', Text::pad('ab', 5, STR_PAD_LEFT));
+        self::assertSame('   ab', Text::pad('ab', 5, \STR_PAD_LEFT));
     }
 
     public function testPadLeavesLongerStringUntouched(): void

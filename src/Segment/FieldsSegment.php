@@ -2,13 +2,20 @@
 
 declare(strict_types=1);
 
+/*
+ * This file is part of the "php-progress" Composer package.
+ *
+ * (c) Konrad Michalik
+ *
+ * For the full copyright and license information, please view the LICENSE
+ * file that was distributed with this source code.
+ */
+
 namespace KonradMichalik\PhpProgress\Segment;
 
-use KonradMichalik\PhpProgress\Frame;
-use KonradMichalik\PhpProgress\Render\Chunk;
-use KonradMichalik\PhpProgress\Render\Segment;
+use KonradMichalik\PhpProgress\{Frame, Task};
+use KonradMichalik\PhpProgress\Render\{Chunk, Segment};
 use KonradMichalik\PhpProgress\Support\Text;
-use KonradMichalik\PhpProgress\Task;
 use KonradMichalik\PhpProgress\Terminal\Ansi;
 
 /**
@@ -41,7 +48,7 @@ final class FieldsSegment implements Segment
     {
         $sticky = $task->fields(onlySticky: true);
         $extra = $level >= 1 ? [] : array_diff_key($task->fields(), $sticky);
-        if ($sticky === [] && $extra === []) {
+        if ([] === $sticky && [] === $extra) {
             return null;
         }
 
@@ -56,12 +63,12 @@ final class FieldsSegment implements Segment
                 $key = (string) $key;
                 $value = Text::truncateMiddle($value, self::VALUE_MAX);
                 $pairW = Text::width($key) + 1 + Text::width($value);
-                $need = ($plainParts === [] ? 0 : $sepW) + $pairW;
+                $need = ([] === $plainParts ? 0 : $sepW) + $pairW;
 
                 if ($used + $need > $cap) {
                     // A lone over-long pair squeezes its value; later pairs just wait
                     // for a wider terminal instead of mangling everything.
-                    if ($plainParts !== []) {
+                    if ([] !== $plainParts) {
                         continue 2;
                     }
                     $room = $cap - Text::width($key) - 1;
@@ -72,19 +79,19 @@ final class FieldsSegment implements Segment
                     $need = Text::width($key) + 1 + Text::width($value);
                 }
 
-                $plainParts[] = $key . ' ' . $value;
-                $styledParts[] = Ansi::DIM . $key . Ansi::RESET . ' ' . $value;
+                $plainParts[] = $key.' '.$value;
+                $styledParts[] = Ansi::DIM.$key.Ansi::RESET.' '.$value;
                 $used += $need;
             }
         }
 
-        if ($plainParts === []) {
+        if ([] === $plainParts) {
             return null;
         }
 
         return new Chunk(
             implode(self::SEP, $plainParts),
-            $frame->colored() ? implode(Ansi::DIM . self::SEP . Ansi::RESET, $styledParts) : null,
+            $frame->colored() ? implode(Ansi::DIM.self::SEP.Ansi::RESET, $styledParts) : null,
         );
     }
 }

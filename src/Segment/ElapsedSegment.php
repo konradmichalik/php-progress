@@ -2,13 +2,20 @@
 
 declare(strict_types=1);
 
+/*
+ * This file is part of the "php-progress" Composer package.
+ *
+ * (c) Konrad Michalik
+ *
+ * For the full copyright and license information, please view the LICENSE
+ * file that was distributed with this source code.
+ */
+
 namespace KonradMichalik\PhpProgress\Segment;
 
-use KonradMichalik\PhpProgress\Frame;
-use KonradMichalik\PhpProgress\Render\Chunk;
-use KonradMichalik\PhpProgress\Render\Segment;
+use KonradMichalik\PhpProgress\{Frame, Task};
+use KonradMichalik\PhpProgress\Render\{Chunk, Segment};
 use KonradMichalik\PhpProgress\Support\Text;
-use KonradMichalik\PhpProgress\Task;
 use KonradMichalik\PhpProgress\Terminal\Ansi;
 
 final class ElapsedSegment implements Segment
@@ -33,8 +40,8 @@ final class ElapsedSegment implements Segment
         if ($task->startedAtMs <= 0) {
             return null;
         }
-        $plain = '(' . Text::duration($task->elapsedSeconds($frame->nowMs)) . ')';
-        $styled = $frame->colored() ? Ansi::DIM . $plain . Ansi::RESET : null;
+        $plain = '('.Text::duration($task->elapsedSeconds($frame->nowMs)).')';
+        $styled = $frame->colored() ? Ansi::DIM.$plain.Ansi::RESET : null;
 
         return new Chunk($plain, $styled);
     }

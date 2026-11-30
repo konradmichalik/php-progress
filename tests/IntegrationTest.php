@@ -2,16 +2,24 @@
 
 declare(strict_types=1);
 
+/*
+ * This file is part of the "php-progress" Composer package.
+ *
+ * (c) Konrad Michalik
+ *
+ * For the full copyright and license information, please view the LICENSE
+ * file that was distributed with this source code.
+ */
+
 namespace KonradMichalik\PhpProgress\Tests;
 
-use KonradMichalik\PhpProgress\Frame;
-use KonradMichalik\PhpProgress\Live;
+use InvalidArgumentException;
+use KonradMichalik\PhpProgress\{Frame, Live, Progress, Task};
 use KonradMichalik\PhpProgress\Process\Proc;
-use KonradMichalik\PhpProgress\Progress;
-use KonradMichalik\PhpProgress\Render\Chunk;
-use KonradMichalik\PhpProgress\Render\Segment;
+use KonradMichalik\PhpProgress\Render\{Chunk, Segment};
 use KonradMichalik\PhpProgress\Support\Text;
-use KonradMichalik\PhpProgress\Task;
+use ReflectionMethod;
+use RuntimeException;
 
 final class IntegrationTest extends TestCase
 {
@@ -66,7 +74,7 @@ final class IntegrationTest extends TestCase
         [$stream, $read] = $this->memStream();
         $live = Live::bar(null, 'Break')->to($stream)->caps($this->tty(60))->handleSignals(false);
         foreach (Progress::track(range(1, 10), 'Break', 10, $live) as $n) {
-            if ($n === 3) {
+            if (3 === $n) {
                 break;
             }
         }
@@ -83,14 +91,14 @@ final class IntegrationTest extends TestCase
         // loop body) so it propagates through track()'s try/catch -> fail().
         $items = (static function () {
             yield 1;
-            throw new \RuntimeException('boom');
+            throw new RuntimeException('boom');
         })();
         try {
             foreach (Progress::track($items, 'E', null, $live) as $n) {
                 // consume
             }
             self::fail('expected exception');
-        } catch (\RuntimeException $e) {
+        } catch (RuntimeException $e) {
             self::assertSame('boom', $e->getMessage());
         }
         self::assertTrue($live->task()->status->finished());
@@ -111,9 +119,9 @@ final class IntegrationTest extends TestCase
         [$stream, $read] = $this->memStream();
         try {
             Live::spinner('Doomed')->to($stream)->caps($this->tty(60))->handleSignals(false)
-                ->run(static fn () => throw new \RuntimeException('x'));
+                ->run(static fn () => throw new RuntimeException('x'));
             self::fail('expected exception');
-        } catch (\RuntimeException) {
+        } catch (RuntimeException) {
         }
         self::assertStringContainsString('✖', Text::stripAnsi($read()));
     }
@@ -164,7 +172,7 @@ final class IntegrationTest extends TestCase
 
             public function render(Task $task, Frame $frame, int $level): Chunk
             {
-                return new Chunk('*' . str_repeat('*', (int) (($task->fraction() ?? 0) * 3)));
+                return new Chunk('*'.str_repeat('*', (int) (($task->fraction() ?? 0) * 3)));
             }
         };
 
@@ -183,9 +191,7 @@ final class IntegrationTest extends TestCase
         [$stream, $read] = $this->memStream();
         $output = new class($stream) {
             /** @param resource $s */
-            public function __construct(private $s)
-            {
-            }
+            public function __construct(private $s) {}
 
             /** @return resource */
             public function getStream()
@@ -203,8 +209,8 @@ final class IntegrationTest extends TestCase
 
     public function testToRejectsInvalidTarget(): void
     {
-        $this->expectException(\InvalidArgumentException::class);
+        $this->expectException(InvalidArgumentException::class);
         // Reflection: the docblock forbids a string, passing one is the point of this test.
-        (new \ReflectionMethod(Live::class, 'to'))->invoke(Live::bar(10.0, 'x'), 'not a stream');
+        (new ReflectionMethod(Live::class, 'to'))->invoke(Live::bar(10.0, 'x'), 'not a stream');
     }
 }

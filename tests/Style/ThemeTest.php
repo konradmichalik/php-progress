@@ -2,14 +2,26 @@
 
 declare(strict_types=1);
 
+/*
+ * This file is part of the "php-progress" Composer package.
+ *
+ * (c) Konrad Michalik
+ *
+ * For the full copyright and license information, please view the LICENSE
+ * file that was distributed with this source code.
+ */
+
 namespace KonradMichalik\PhpProgress\Tests\Style;
 
+use InvalidArgumentException;
 use KonradMichalik\PhpProgress\Style\Theme;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 final class ThemeTest extends TestCase
 {
+    private const COLOUR_FIELDS = ['gradientFrom', 'gradientTo', 'accent', 'good', 'bad', 'warn', 'muted'];
+
     public function testDefaultsAreUnicode(): void
     {
         $theme = new Theme();
@@ -31,8 +43,6 @@ final class ThemeTest extends TestCase
         self::assertSame('FAIL', $theme->iconFailure);
     }
 
-    private const COLOUR_FIELDS = ['gradientFrom', 'gradientTo', 'accent', 'good', 'bad', 'warn', 'muted'];
-
     /** @return array<string, array{string}> */
     public static function colourFields(): array
     {
@@ -49,13 +59,13 @@ final class ThemeTest extends TestCase
         );
         $theme = new Theme(...$values);
 
-        self::assertSame('#' . str_repeat(substr($values[$field], 1, 1), 6), $theme->{$field});
+        self::assertSame('#'.str_repeat(substr($values[$field], 1, 1), 6), $theme->{$field});
     }
 
     #[DataProvider('colourFields')]
     public function testInvalidColourThrowsAtConstruction(string $field): void
     {
-        $this->expectException(\InvalidArgumentException::class);
+        $this->expectException(InvalidArgumentException::class);
         new Theme(...[$field => 'grey']);
     }
 }

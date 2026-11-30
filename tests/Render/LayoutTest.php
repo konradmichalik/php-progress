@@ -2,19 +2,21 @@
 
 declare(strict_types=1);
 
+/*
+ * This file is part of the "php-progress" Composer package.
+ *
+ * (c) Konrad Michalik
+ *
+ * For the full copyright and license information, please view the LICENSE
+ * file that was distributed with this source code.
+ */
+
 namespace KonradMichalik\PhpProgress\Tests\Render;
 
 use KonradMichalik\PhpProgress\Render\Layout;
-use KonradMichalik\PhpProgress\Segment\BarSegment;
-use KonradMichalik\PhpProgress\Segment\CountSegment;
-use KonradMichalik\PhpProgress\Segment\ElapsedSegment;
-use KonradMichalik\PhpProgress\Segment\FieldsSegment;
-use KonradMichalik\PhpProgress\Segment\LabelSegment;
-use KonradMichalik\PhpProgress\Segment\PercentSegment;
-use KonradMichalik\PhpProgress\Segment\SpinnerSegment;
-use KonradMichalik\PhpProgress\Status;
+use KonradMichalik\PhpProgress\Segment\{BarSegment, CountSegment, ElapsedSegment, FieldsSegment, LabelSegment, PercentSegment, SpinnerSegment};
+use KonradMichalik\PhpProgress\{Status, Task};
 use KonradMichalik\PhpProgress\Support\Text;
-use KonradMichalik\PhpProgress\Task;
 use KonradMichalik\PhpProgress\Tests\TestCase;
 
 final class LayoutTest extends TestCase

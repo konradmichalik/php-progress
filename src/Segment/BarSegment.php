@@ -2,13 +2,19 @@
 
 declare(strict_types=1);
 
+/*
+ * This file is part of the "php-progress" Composer package.
+ *
+ * (c) Konrad Michalik
+ *
+ * For the full copyright and license information, please view the LICENSE
+ * file that was distributed with this source code.
+ */
+
 namespace KonradMichalik\PhpProgress\Segment;
 
-use KonradMichalik\PhpProgress\Frame;
-use KonradMichalik\PhpProgress\Render\Chunk;
-use KonradMichalik\PhpProgress\Render\FlexSegment;
-use KonradMichalik\PhpProgress\Status;
-use KonradMichalik\PhpProgress\Task;
+use KonradMichalik\PhpProgress\{Frame, Status, Task};
+use KonradMichalik\PhpProgress\Render\{Chunk, FlexSegment};
 use KonradMichalik\PhpProgress\Terminal\Ansi;
 
 /**
@@ -45,7 +51,7 @@ final class BarSegment implements FlexSegment
     public function renderFlex(Task $task, Frame $frame, int $width): Chunk
     {
         $frac = $task->fraction();
-        if ($frac === null) {
+        if (null === $frac) {
             return $this->pulse($task, $frame, $width);
         }
 
@@ -59,14 +65,14 @@ final class BarSegment implements FlexSegment
 
         $exact = $frac * $width;
         $full = (int) floor($exact);
-        $eighth = $th->eighths !== [] ? (int) floor(($exact - $full) * 8) : 0;
+        $eighth = [] !== $th->eighths ? (int) floor(($exact - $full) * 8) : 0;
 
-        $shimmer = $th->shimmer && $colored && $task->status === Status::Running && $frac < 1.0;
+        $shimmer = $th->shimmer && $colored && Status::Running === $task->status && $frac < 1.0;
         $shimmerPos = fmod($frame->nowMs / 16.0, $width + 24.0) - 12.0;
 
         $plain = '';
         $cells = [];
-        for ($i = 0; $i < $width; $i++) {
+        for ($i = 0; $i < $width; ++$i) {
             if ($i < $full || ($i === $full && $eighth > 0)) {
                 $ch = $i < $full ? $th->doneChar : $th->eighths[$eighth - 1];
                 $plain .= $ch;
@@ -101,13 +107,13 @@ final class BarSegment implements FlexSegment
         $mutedRgb = Ansi::hex($th->muted);
 
         $tail = max(4.0, $width / 4.0);
-        $pos = $task->status === Status::Running
+        $pos = Status::Running === $task->status
             ? fmod($frame->nowMs / 22.0, (float) $width)
             : 0.0;
 
         $plain = '';
         $cells = [];
-        for ($i = 0; $i < $width; $i++) {
+        for ($i = 0; $i < $width; ++$i) {
             $d = fmod($pos - $i + $width, (float) $width);
             $t = 1.0 - min(1.0, $d / $tail);
             if ($t > 0.05) {
@@ -145,6 +151,6 @@ final class BarSegment implements FlexSegment
             $out .= $char;
         }
 
-        return $out . Ansi::RESET;
+        return $out.Ansi::RESET;
     }
 }

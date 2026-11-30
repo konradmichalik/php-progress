@@ -2,9 +2,22 @@
 
 declare(strict_types=1);
 
+/*
+ * This file is part of the "php-progress" Composer package.
+ *
+ * (c) Konrad Michalik
+ *
+ * For the full copyright and license information, please view the LICENSE
+ * file that was distributed with this source code.
+ */
+
 namespace KonradMichalik\PhpProgress;
 
+use Generator;
 use KonradMichalik\PhpProgress\Process\Proc;
+use Throwable;
+
+use function count;
 
 /** Facade: the four entry points. */
 final class Progress
@@ -24,16 +37,18 @@ final class Progress
      *
      * @template TKey
      * @template TValue
+     *
      * @param iterable<TKey, TValue> $items
-     * @return \Generator<TKey, TValue>
+     *
+     * @return Generator<TKey, TValue>
      */
-    public static function track(iterable $items, string $label = '', ?int $total = null, ?Live $live = null): \Generator
+    public static function track(iterable $items, string $label = '', ?int $total = null, ?Live $live = null): Generator
     {
-        if ($total === null && is_countable($items)) {
-            $total = \count($items);
+        if (null === $total && is_countable($items)) {
+            $total = count($items);
         }
-        $live ??= Live::bar($total !== null ? (float) $total : null, $label);
-        if ($total !== null) {
+        $live ??= Live::bar(null !== $total ? (float) $total : null, $label);
+        if (null !== $total) {
             $live->total((float) $total);
         }
         $live->start();
@@ -43,7 +58,7 @@ final class Progress
                 $live->advance();
             }
             $live->finish();
-        } catch (\Throwable $e) {
+        } catch (Throwable $e) {
             $live->fail();
             throw $e;
         } finally {
