@@ -1,0 +1,18 @@
+# Changes here will be overwritten by Copier; NEVER EDIT MANUALLY
+_commit: 99c46d3
+_src_path: git@github.com:konradmichalik/php-package-template.git
+author_email: ''
+author_name: Konrad Michalik
+cgl: true
+composer_name: konradmichalik/php-progress
+copyright_year: 2026
+description: Modern, dependency-free CLI progress bars & spinners for PHP — smooth
+    sub-cell rendering, truecolor gradients, dynamic single-line layout.
+license: GPL-3.0-or-later
+own_tests: false
+package_name: php-progress
+php_max: '8.6'
+php_min: '8.3'
+php_namespace: KonradMichalik\PhpProgress
+rector: true
+vendor: konradmichalik

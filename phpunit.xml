@@ -2,15 +2,18 @@
 <phpunit xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
          xsi:noNamespaceSchemaLocation="vendor/phpunit/phpunit/phpunit.xsd"
          bootstrap="vendor/autoload.php"
+         cacheDirectory=".build/phpunit.cache"
          colors="true"
-         failOnWarning="true"
-         failOnRisky="true"
-         failOnDeprecation="true"
-         failOnNotice="true"
          displayDetailsOnTestsThatTriggerDeprecations="true"
          displayDetailsOnTestsThatTriggerNotices="true"
+         displayDetailsOnTestsThatTriggerWarnings="true"
+         displayDetailsOnSkippedTests="true"
+         failOnDeprecation="true"
+         failOnNotice="true"
+         failOnRisky="true"
+         failOnWarning="true"
          beStrictAboutOutputDuringTests="true"
-         cacheDirectory=".build/phpunit.cache">
+>
     <testsuites>
         <testsuite name="php-progress">
             <directory>tests</directory>
@@ -22,7 +25,7 @@
             <text outputFile="php://stdout" showOnlySummary="true"/>
         </report>
     </coverage>
-    <source restrictDeprecations="true" restrictNotices="true">
+    <source>
         <include>
             <directory>src</directory>
         </include>

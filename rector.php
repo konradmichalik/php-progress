@@ -13,8 +13,6 @@ declare(strict_types=1);
 
 use Rector\CodeQuality\Rector\ClassMethod\LocallyCalledStaticMethodToNonStaticRector;
 use Rector\Config\RectorConfig;
-use Rector\Set\ValueObject\LevelSetList;
-use Rector\ValueObject\PhpVersion;
 
 return RectorConfig::configure()
     ->withPaths([
@@ -22,10 +20,7 @@ return RectorConfig::configure()
         __DIR__.'/tests',
     ])
     ->withCache(__DIR__.'/.build/rector.cache')
-    ->withPhpVersion(PhpVersion::PHP_83)
-    ->withSets([
-        LevelSetList::UP_TO_PHP_83,
-    ])
+    ->withPhpSets()
     // The signal and shutdown handlers in Renderer are static on purpose: they act on
     // every live stream of the process, not on one instance.
     ->withSkip([

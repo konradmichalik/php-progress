@@ -14,7 +14,8 @@
 	],
 	"authors": [
 		{
-			"name": "Konrad Michalik"
+			"name": "Konrad Michalik",
+			"role": "Maintainer"
 		}
 	],
 	"require": {
@@ -22,29 +23,33 @@
 		"ext-mbstring": "*"
 	},
 	"require-dev": {
-		"armin/editorconfig-cli": "^2.2",
-		"ergebnis/composer-normalize": "^2.59",
+		"armin/editorconfig-cli": "^2.2.1",
+		"ergebnis/composer-normalize": "^2.59.0",
 		"konradmichalik/php-cs-fixer-preset": "^0.4.0",
-		"phpstan/phpstan": "^2.2",
-		"phpunit/phpunit": "^10.5",
-		"rector/rector": "^2.9"
+		"phpstan/phpstan": "^2.4.0",
+		"phpstan/phpstan-phpunit": "^1.0 || ^2.0",
+		"phpunit/phpunit": "^11.0 || ^12.0 || ^13.0",
+		"rector/rector": "^2.9.3"
 	},
 	"suggest": {
 		"symfony/console": "Pass \\$output->getStream() to ->to() for Symfony/TYPO3 commands"
 	},
 	"autoload": {
 		"psr-4": {
-			"KonradMichalik\\PhpProgress\\": "src/"
+			"KonradMichalik\\PhpProgress\\": "src"
 		}
 	},
 	"autoload-dev": {
 		"psr-4": {
-			"KonradMichalik\\PhpProgress\\Tests\\": "tests/"
+			"KonradMichalik\\PhpProgress\\Tests\\": "tests"
 		}
 	},
 	"config": {
 		"allow-plugins": {
 			"ergebnis/composer-normalize": true
+		},
+		"platform": {
+			"php": "8.3"
 		},
 		"sort-packages": true
 	},
@@ -68,7 +73,7 @@
 			"@lint:php"
 		],
 		"lint:composer": "@fix:composer --dry-run",
-		"lint:editorconfig": "ec",
+		"lint:editorconfig": "ec --git-only",
 		"lint:php": "@fix:php --dry-run",
 		"migration": [
 			"@migration:rector"
@@ -78,10 +83,7 @@
 			"@sca:php"
 		],
 		"sca:php": "phpstan analyse --memory-limit=2G",
-		"test": "phpunit --no-coverage",
-		"test:coverage": [
-			"@putenv XDEBUG_MODE=coverage",
-			"phpunit"
-		]
+		"test": "@test:coverage --no-coverage",
+		"test:coverage": "XDEBUG_MODE=coverage phpunit -c phpunit.xml"
 	}
 }
