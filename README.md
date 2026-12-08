@@ -9,7 +9,7 @@
 [![Tests](https://img.shields.io/github/actions/workflow/status/konradmichalik/php-progress/tests.yml?label=tests&logo=github)](https://github.com/konradmichalik/php-progress/actions/workflows/tests.yml)
 [![CGL](https://img.shields.io/github/actions/workflow/status/konradmichalik/php-progress/cgl.yml?label=cgl&logo=github)](https://github.com/konradmichalik/php-progress/actions/workflows/cgl.yml)
 [![Supported PHP Versions](https://img.shields.io/packagist/dependency-v/konradmichalik/php-progress/php?logo=php)](https://packagist.org/packages/konradmichalik/php-progress)
-[![License](https://img.shields.io/packagist/l/konradmichalik/php-progress)](LICENSE)
+[![License](https://img.shields.io/packagist/l/konradmichalik/php-progress)](LICENSE.md)
 [![Packagist Downloads](https://img.shields.io/packagist/dt/konradmichalik/php-progress?color=brightgreen)](https://packagist.org/packages/konradmichalik/php-progress)
 
 </div>
@@ -165,4 +165,4 @@ Issues and pull requests are welcome — see [`CONTRIBUTING.md`](CONTRIBUTING.md
 
 ## 📄 License
 
-This project is licensed under [GPL-3.0-or-later](LICENSE).
+This project is licensed under [GPL-3.0-or-later](LICENSE.md).

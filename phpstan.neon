@@ -1,6 +1,19 @@
+includes:
+	- vendor/phpstan/phpstan-phpunit/extension.neon
+	- vendor/phpstan/phpstan-phpunit/rules.neon
+
 parameters:
 	level: max
 	paths:
 		- src
 		- tests
 	treatPhpDocTypesAsCertain: false
+	tmpDir: .build/phpstan.cache
+
+	# Project-specific rule exceptions go below this line, each with a comment explaining why.
+
+	ignoreErrors:
+		-
+			# The facade test only checks that each entry point returns its type.
+			identifier: staticMethod.alreadyNarrowedType
+			path: tests/IntegrationTest.php

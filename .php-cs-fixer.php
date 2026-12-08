@@ -17,7 +17,7 @@ use Symfony\Component\Finder\Finder;
 
 return Config::create()
     ->withRule(
-        Header::fromComposer(__DIR__.'/composer.json'),
+        Header::fromComposer(),
     )
     ->withFinder(static fn (Finder $finder) => $finder->in(__DIR__))
 ;

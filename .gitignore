@@ -1,7 +1,8 @@
-/vendor/
-/composer.lock
-/.phpunit.result.cache
-/phpstan.phar
-/.php-cs-fixer.cache
+.build/
+.idea/
+.php-cs-fixer.cache
+.phpunit.result.cache
+vendor/
+composer.lock
 .DS_Store
-/.build/
+/phpstan.phar

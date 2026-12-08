@@ -60,5 +60,5 @@ vendor/bin/phpunit tests/Render/LayoutTest.php
 
 - Commit format: `<type>: <description>` with type one of feat, fix, refactor, docs, test, chore, perf, ci
 - No co-author trailers
-- CI (`.github/workflows/`) calls the reusable workflows of `konradmichalik/reusable-github-actions`, pinned to `1.0.0`: `cgl.yml` (static checks), `tests.yml` (PHP 8.3 to 8.6, highest and lowest dependencies, coverage) and `release.yml` (GitHub release for tags like `1.2.3`). `composer check` runs the same lint, static analysis and tests. Only `composer-require-checker` (config in `composer-require-checker.json`, it whitelists the optional ext-pcntl and ext-posix symbols) and `composer-unused` run in CI alone
+- CI (`.github/workflows/`) calls the reusable workflows of `konradmichalik/reusable-github-actions`, pinned to a commit SHA of `1.1.1`: `cgl.yml` (static checks), `tests.yml` (PHP 8.3 to 8.6, highest and lowest dependencies, coverage) and `release.yml` (GitHub release for tags like `1.2.3`). `composer check` runs the same lint, static analysis and tests. Only `composer-require-checker` (config in `composer-require-checker.json`, it whitelists the optional ext-pcntl and ext-posix symbols) and `composer-unused` run in CI alone
 - Open a pull request, ideally referencing an issue. See `CONTRIBUTING.md`
