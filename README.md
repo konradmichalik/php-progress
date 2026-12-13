@@ -63,6 +63,8 @@ foreach ($records as $record) {
 $bar->finish('Import complete');
 ```
 
+On a terminal this is one live line that ends as `✔ Import complete`; without one, php-progress prints plain lines such as `[ok] Import complete 100% (3/3) elapsed 0:00`.
+
 ## ⚡ Usage
 
 ### Progress bar
@@ -109,7 +111,7 @@ $sp->clear('host');
 $sp->succeed('Schema up to date');   // ✔  (also: fail(), warn(), stop())
 ```
 
-Built-in styles: `dots`, `dots2`, `line`, `arc`, `circleHalves`, `moon`, `point`, `star` (a Claude Code-style twinkle) plus the procedural `wave` and `comet`. Bring your own: frames or a phase-driven closure:
+Built-in styles: `dots`, `dots2`, `line`, `arc`, `circleHalves`, `moon`, `point`, `star` (a Claude Code-style twinkle) plus the procedural `wave` and `comet`. Bring your own frames or a phase-driven closure:
 
 ```php
 use KonradMichalik\PhpProgress\Frame;

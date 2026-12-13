@@ -36,6 +36,8 @@ composer validate            # also run in CI
 php examples/showcase.php all   # see it in a real terminal
 ```
 
+CI also runs `docs-check.yml`, the shared repo-docs check (check-docs and markdownlint), on every pull request.
+
 ## Testing
 
 - PHPUnit `^10.5`, config in `phpunit.xml`. `failOnWarning` and `failOnRisky` are on, and tests must not produce output (`beStrictAboutOutputDuringTests`)

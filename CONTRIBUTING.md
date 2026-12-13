@@ -37,6 +37,13 @@ The single tools are available as `lint:composer`, `lint:editorconfig` and `lint
 composer sca:php
 ```
 
+## Run migrations
+
+```bash
+# Rector, not part of composer check or CI
+composer migration
+```
+
 ## Run tests
 
 The suite is written with PHPUnit and stays deterministic by injecting a fake clock and simulated terminal capabilities (no real TTY, wall clock or environment).
