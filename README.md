@@ -14,11 +14,7 @@
 
 </div>
 
-A modern, **framework-agnostic** CLI progress bar & spinner library for PHP — a single
-dynamic line with sub-cell smooth bars and truecolor gradients that reflows as
-information appears. Inspired by [Rich](https://github.com/Textualize/rich),
-[tqdm](https://github.com/tqdm/tqdm) and [ora](https://github.com/sindresorhus/ora);
-no runtime dependencies beyond `ext-mbstring`.
+A modern, **framework-agnostic** CLI progress bar & spinner library for PHP: a single dynamic line with sub-cell smooth bars and truecolor gradients that reflows as information appears. Inspired by [Rich](https://github.com/Textualize/rich), [tqdm](https://github.com/tqdm/tqdm) and [ora](https://github.com/sindresorhus/ora); no runtime dependencies beyond `ext-mbstring`.
 
 <div align="center">
 
@@ -26,14 +22,14 @@ no runtime dependencies beyond `ext-mbstring`.
 
 </div>
 
-## 🚀 Features
+## ✨ Features
 
-* **One engine, two presets** — a bar and a spinner are just column sets over the same live line
-* **Sub-cell smooth bar** — ⅛-block steps, truecolor gradient, wall-clock animation smooth at any update rate
-* **Dynamic fields** — `set()` / `clear()` reflow the line; sticky fields survive width pressure
-* **Rich spinners** — frame styles, procedural `wave` / `comet`, or your own closure
-* **Honest degradation** — 256/basic/`NO_COLOR`, ASCII fallback, plain log lines without a TTY
-* **Batteries included & safe** — `track()`, process runner, Symfony/TYPO3 output; untrusted input sanitized
+- **One engine, two presets**: a bar and a spinner are just column sets over the same live line
+- **Sub-cell smooth bar**: ⅛-block steps, truecolor gradient, wall-clock animation smooth at any update rate
+- **Dynamic fields**: `set()` / `clear()` reflow the line; sticky fields survive width pressure
+- **Rich spinners**: frame styles, procedural `wave` / `comet`, or your own closure
+- **Honest degradation**: 256/basic/`NO_COLOR`, ASCII fallback, plain log lines without a TTY
+- **Batteries included & safe**: `track()`, process runner, Symfony/TYPO3 output; untrusted input sanitized
 
 ## 🔥 Installation
 
@@ -52,6 +48,21 @@ no runtime dependencies beyond `ext-mbstring`.
 composer require konradmichalik/php-progress
 ```
 
+## 🚀 Quick start
+
+```php
+use KonradMichalik\PhpProgress\Progress;
+
+$bar = Progress::bar(total: count($records), label: 'Import');
+
+foreach ($records as $record) {
+    import($record);
+    $bar->advance();
+}
+
+$bar->finish('Import complete');
+```
+
 ## ⚡ Usage
 
 ### Progress bar
@@ -60,7 +71,7 @@ composer require konradmichalik/php-progress
 use KonradMichalik\PhpProgress\Progress;
 
 $bar = Progress::bar(total: 500, label: 'Content Migration');
-// no ->start() needed — the line appears on the first advance()/set()/tick()
+// no ->start() needed, the line appears on the first advance()/set()/tick()
 
 foreach ($records as $record) {
     $bar->set('table', $record->table);   // extra info appears on the line
@@ -84,8 +95,7 @@ $bar = Progress::bar(100, 'Upload')
 $bar->set('mode', 'IRRE', sticky: true);   // sticky fields are never dropped under width pressure
 ```
 
-On a TTY, bars and spinners also report progress to the terminal's taskbar or tab (OSC 9;4). Turn it off
-with `->taskbar(false)` if your terminal misreads it, e.g. iTerm2 before 3.6.6 shows a desktop notification.
+On a TTY, bars and spinners also report progress to the terminal's taskbar or tab (OSC 9;4). Turn it off with `->taskbar(false)` if your terminal misreads it, e.g. iTerm2 before 3.6.6 shows a desktop notification.
 
 ### Spinner
 
@@ -99,9 +109,7 @@ $sp->clear('host');
 $sp->succeed('Schema up to date');   // ✔  (also: fail(), warn(), stop())
 ```
 
-Built-in styles: `dots`, `dots2`, `line`, `arc`, `circleHalves`, `moon`, `point`, `star`
-(a Claude Code-style twinkle) plus the procedural `wave` and `comet`. Bring your own —
-frames or a phase-driven closure:
+Built-in styles: `dots`, `dots2`, `line`, `arc`, `circleHalves`, `moon`, `point`, `star` (a Claude Code-style twinkle) plus the procedural `wave` and `comet`. Bring your own: frames or a phase-driven closure:
 
 ```php
 use KonradMichalik\PhpProgress\Frame;
@@ -126,8 +134,7 @@ foreach (Progress::track($items, 'Indexing') as $item) {
 
 ### External processes
 
-The poll loop doubles as the render tick, so the line stays animated even while the
-child is silent. `\r`-updated output (rsync!) is handled:
+The poll loop doubles as the render tick, so the line stays animated even while the child is silent. `\r`-updated output (rsync!) is handled:
 
 ```php
 Progress::process(['rsync', '-a', '--info=progress2', '--no-i-r', $src, $dst])
@@ -136,8 +143,7 @@ Progress::process(['rsync', '-a', '--info=progress2', '--no-i-r', $src, $dst])
     ->run();   // returns the exit code; non-zero renders ✖ automatically
 ```
 
-The array form runs the binary directly (no shell) — use it for untrusted input.
-The string form (`Progress::process('a | b')`) runs via `/bin/sh -c` for pipelines.
+The array form runs the binary directly (no shell), so use it for untrusted input. The string form (`Progress::process('a | b')`) runs via `/bin/sh -c` for pipelines.
 
 ### Wrap a unit of work
 
@@ -147,22 +153,18 @@ Progress::spinner('Deploying')->run(fn () => deploy());   // ✔ on return, ✖ 
 
 ### Symfony / TYPO3
 
-No bridge needed — `to()` accepts a stream or any object exposing `getStream()`
-(Symfony's `StreamOutput`, hence TYPO3 command output). php-progress writes to
-`STDERR` by default, so your command's stdout stays pipeable:
+No bridge needed: `to()` accepts a stream or any object exposing `getStream()` (Symfony's `StreamOutput`, hence TYPO3 command output). php-progress writes to `STDERR` by default, so your command's stdout stays pipeable:
 
 ```php
 $bar = Progress::bar(500, 'Import')->to($output)->start();
 ```
 
-With ext-pcntl, php-progress restores the cursor on Ctrl+C by handling `SIGINT` and
-`SIGTERM`, but only if your application has not installed its own handler for them;
-then restoring the cursor is up to you (see `handleSignals()`).
+With ext-pcntl, php-progress restores the cursor on Ctrl+C by handling `SIGINT` and `SIGTERM`, but only if your application has not installed its own handler for them; then restoring the cursor is up to you (see `handleSignals()`).
 
 ## 🧑‍💻 Contributing
 
-Issues and pull requests are welcome — see [`CONTRIBUTING.md`](CONTRIBUTING.md).
+Issues and pull requests are welcome, see [`CONTRIBUTING.md`](CONTRIBUTING.md).
 
-## 📄 License
+## ⭐ License
 
 This project is licensed under [GPL-3.0-or-later](LICENSE.md).
