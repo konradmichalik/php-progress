@@ -72,8 +72,8 @@ On a terminal this is one live line that ends as `✔ Import complete`; without 
 ```php
 use KonradMichalik\PhpProgress\Progress;
 
-$bar = Progress::bar(total: 500, label: 'Content Migration');
-// no ->start() needed, the line appears on the first advance()/set()/tick()
+$bar = Progress::bar(total: 500, label: 'Content Migration')->start();
+// ->start() shows the line right away, so an empty $records still reports completion
 
 foreach ($records as $record) {
     $bar->set('table', $record->table);   // extra info appears on the line
