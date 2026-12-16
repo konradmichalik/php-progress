@@ -18,24 +18,7 @@ cd php-progress
 composer install
 ```
 
-## Run tests
-
-The suite is written with PHPUnit and stays deterministic by injecting a fake
-clock and simulated terminal capabilities (no real TTY, wall clock or environment).
-
-```bash
-# Run the test suite
-composer test
-
-# Run a single test or file
-vendor/bin/phpunit --filter testFooBar
-vendor/bin/phpunit tests/Render/LayoutTest.php
-
-# Run with line coverage (requires Xdebug or PCOV)
-composer test:coverage
-```
-
-## Check and fix the code style
+## Run linters
 
 ```bash
 # composer.json, .editorconfig and PHP-CS-Fixer, dry run
@@ -52,6 +35,29 @@ The single tools are available as `lint:composer`, `lint:editorconfig` and `lint
 ```bash
 # PHPStan, level max
 composer sca:php
+```
+
+## Run migrations
+
+```bash
+# Rector, not part of composer check or CI
+composer migration
+```
+
+## Run tests
+
+The suite is written with PHPUnit and stays deterministic by injecting a fake clock and simulated terminal capabilities (no real TTY, wall clock or environment).
+
+```bash
+# Run the test suite
+composer test
+
+# Run a single test or file
+vendor/bin/phpunit --filter testFooBar
+vendor/bin/phpunit tests/Render/LayoutTest.php
+
+# Run with line coverage (requires Xdebug or PCOV)
+composer test:coverage
 ```
 
 ## Run all checks
@@ -73,5 +79,7 @@ php examples/showcase.php all
 After completing your work, **open a pull request** and provide a description of your changes. Ideally, your PR should reference an issue that explains the problem you are addressing.
 
 All checks run automatically on every pull request for all supported PHP versions. For more details, see the relevant [workflows][1].
+
+When behaviour changes, update the affected documentation in the same pull request.
 
 [1]: .github/workflows
